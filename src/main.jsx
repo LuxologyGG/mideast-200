@@ -59,6 +59,7 @@ function App() {
     document.title = t ? `${t} · MIDEAST 200 study guide` : 'MIDEAST 200 study guide · Fall 2026';
     if (['class', 'unit', 'section', 'test'].includes(route.path?.[0])) setLast(`#/${route.path.join('/')}`);
     if (!route.query?.id && !route.query?.go) window.scrollTo({top: 0});
+    setSearching(false);
   }, [pathKey]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const h = e => {

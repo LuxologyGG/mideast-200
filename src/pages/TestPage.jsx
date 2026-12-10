@@ -1,32 +1,47 @@
 import React, {useMemo, useState} from 'react';
 import {motion} from 'motion/react';
-import {ArrowRight, Check, Hourglass, Shuffle} from 'lucide-react';
+import {ArrowRight, Check, Shuffle} from 'lucide-react';
 import {PageHead} from '../components/Layout';
 import PracticeTest from '../components/PracticeTest';
 import MapQuiz from '../components/MapQuiz';
-import {ChronoDrill, PeriodLadder} from '../components/Chrono';
+import {ChronoDrill, PeriodLadder, ruleText} from '../components/Chrono';
 import {IdPractice, SrcTags} from '../components/ShortId';
-import {CHRONO_SRC, CHRONO_U1, CHRONO_U2, ID_IMAGES, ID_ORDER, IDS, TESTS, fmtDate} from '../content';
+import {EssayPractice, FinalBrief, TermMap} from '../components/Final';
+import {CHRONO_FINAL, CHRONO_SRC, CHRONO_U1, CHRONO_U2, FINAL_GROUPS, FINAL_NEW_SET, ID_IMAGES, ID_ORDER, IDS, TESTS, fmtDate} from '../content';
 import {setQuery} from '../lib/router';
 import {shuffle, useProgress} from '../lib/store';
 
-function IdBank({keys}) {
+function IdBank({keys: all, groups = [], newSet}) {
   const prog = useProgress();
-  const [cur, setCur] = useState(keys[0]);
-  const i = keys.indexOf(cur);
+  const [onlyNew, setOnlyNew] = useState(false);
+  const keys = onlyNew ? all.filter(k => newSet.has(k)) : all;
+  const [cur, setCur] = useState(all[0]);
+  const at = keys.includes(cur) ? cur : keys[0];
+  const i = keys.indexOf(at);
+  const heads = onlyNew ? {} : Object.fromEntries(groups);
   return <div className="idbank">
-    <ul className="idbank-list" aria-label="Study guide terms">{keys.map((k, j) => {
-      const b = prog.ids[k]?.best;
-      return <li key={k}><button className={k === cur ? 'on' : ''} onClick={() => setCur(k)}>
-        <span className="n">{j + 1}</span><span className="nm">{IDS[k].name}</span>
-        {IDS[k].pending ? <span className="chip pend">Pending</span> : b !== undefined ? <span className={`chip score s${b}`}>{b}/5</span> : null}
-      </button></li>;
-    })}</ul>
+    <div className="idbank-side">
+      {newSet && <div className="seg small" role="group" aria-label="Which terms">
+        <button className={!onlyNew ? 'on' : ''} onClick={() => setOnlyNew(false)}>All {all.length}</button>
+        <button className={onlyNew ? 'on' : ''} onClick={() => setOnlyNew(true)}>New {newSet.size}</button>
+      </div>}
+      <ul className="idbank-list" aria-label="Study guide terms">{keys.map((k, j) => {
+        const b = prog.ids[k]?.best;
+        return <React.Fragment key={k}>
+          {heads[j] && <li className="idbank-h">{heads[j]}</li>}
+          <li><button className={k === at ? 'on' : ''} onClick={() => setCur(k)}>
+            <span className="n">{j + 1}</span><span className="nm">{IDS[k].name}</span>
+            {newSet?.has(k) && <span className="chip new">New</span>}
+            {IDS[k].pending ? <span className="chip pend">Pending</span> : b !== undefined ? <span className={`chip score s${b}`}>{b}/5</span> : null}
+          </button></li>
+        </React.Fragment>;
+      })}</ul>
+    </div>
     <div className="idbank-main">
-      <IdPractice key={cur} id={cur}/>
+      <IdPractice key={at} id={at}/>
       <div className="row">
         <button className="btn ghost" onClick={() => setCur(keys[(i + 1) % keys.length])}>Next term <ArrowRight size={15}/></button>
-        <button className="btn ghost" onClick={() => {const open = keys.filter(k => !IDS[k].pending && k !== cur); setCur(open[Math.floor(Math.random() * open.length)]);}}><Shuffle size={14}/> Random</button>
+        <button className="btn ghost" onClick={() => {const open = keys.filter(k => !IDS[k].pending && k !== at); setCur(open[Math.floor(Math.random() * open.length)]);}}><Shuffle size={14}/> Random</button>
       </div>
     </div>
   </div>;
@@ -64,34 +79,38 @@ export default function TestPage({k, query}) {
   if (!t) return <PageHead title="Test not found" sub={<a href="#/">Back to the course map</a>}/>;
   const crumbs = [['#/', 'Course map'], [null, t.name]];
   const head = <PageHead crumbs={crumbs} eyebrow={`${fmtDate(t.date)} · ${t.where} · ${t.weight}`} title={t.name}>
-    <div className="format">
+    {k === 'final' ? <p className="small muted">Built from <SrcTags src={t.src}/></p> : <div className="format">
       <h2 className="mini-h">Format</h2>
       <ul>{t.format.map(f => <li key={f}>{f}</li>)}</ul>
       {t.note && <p className="small muted">{t.note}</p>}
       <p className="small muted">Source: <SrcTags src={t.src}/></p>
-    </div>
+    </div>}
   </PageHead>;
   if (k === 'map-quiz') return <div className="test-page">{head}<MapQuiz/></div>;
 
-  const tabs = [['practice', t.pending ? 'Cumulative practice' : 'Practice test'], ['ids', 'Short IDs'], ['chrono', 'Chronology']];
+  const fin = k === 'final';
+  const tabs = fin ? [['practice', 'Practice exam'], ['ids', 'Short IDs'], ['chrono', 'Chronology'], ['essay', 'Thematic essay'], ['terms', 'Terms by class']]
+    : [['practice', 'Practice test'], ['ids', 'Short IDs'], ['chrono', 'Chronology']];
   if (k === 'unit-1') tabs.push(['pictures', 'Artifact pictures']);
   const tab = tabs.some(([x]) => x === query.tab) ? query.tab : 'practice';
-  const idKeys = k === 'final' ? [...ID_ORDER['unit-1'], ...ID_ORDER['unit-2']] : ID_ORDER[k];
-  const periods = k === 'unit-1' ? CHRONO_U1 : k === 'unit-2' ? CHRONO_U2 : [...CHRONO_U1, ...CHRONO_U2];
+  const idKeys = ID_ORDER[k];
+  const periods = k === 'unit-1' ? CHRONO_U1 : k === 'unit-2' ? CHRONO_U2 : CHRONO_FINAL;
   return <div className="test-page">
     {head}
-    {t.pending && <div className="pending-card"><Hourglass size={22}/><div><h2>Format pending</h2><p>No final exam study guide is in the course files yet. Until it posts, the practice here mixes questions, IDs and chronology from every posted class, using the unit test sections. Classes without posted slides are not included.</p></div></div>}
-    <div className="tabs" role="tablist">{tabs.map(([x, l]) => <button key={x} role="tab" aria-selected={tab === x} className={tab === x ? 'on' : ''} onClick={() => setQuery({tab: x === 'practice' ? null : x})}>{l}</button>)}</div>
+    {fin && <FinalBrief key={tab === 'practice' ? 'full' : 'compact'} compact={tab !== 'practice'}/>}
+    <div className="tabs" role="tablist">{tabs.map(([x, l]) => <button key={x} role="tab" aria-selected={tab === x} className={tab === x ? 'on' : ''} onClick={() => setQuery({tab: x === 'practice' ? null : x, theme: null})}>{l}</button>)}</div>
     {tab === 'practice' && <PracticeTest key={k} testKey={k}/>}
     {tab === 'ids' && <>
-      <p className="muted small">{k === 'final' ? 'Every term from both unit test study guides.' : `All ${idKeys.length} terms from the study guide, in the guide’s order.`} Write each one, then score it against the model on the 2/2/1 rubric.</p>
-      <IdBank keys={idKeys}/>
+      <p className="muted small">{fin ? `All ${idKeys.length} terms on the finalized guide, in its order: ${FINAL_NEW_SET.size} are new, marked New.` : `All ${idKeys.length} terms from the study guide, in the guide’s order.`} Write each one, then score it against the model on the 2/2/1 rubric.</p>
+      <IdBank keys={idKeys} groups={fin ? FINAL_GROUPS : []} newSet={fin ? FINAL_NEW_SET : null}/>
     </>}
     {tab === 'chrono' && <>
-      <p className="muted small">{k === 'unit-1' ? CHRONO_SRC.u1 : k === 'unit-2' ? CHRONO_SRC.u2 : `${CHRONO_SRC.u1} ${CHRONO_SRC.u2}`}</p>
+      <p className="muted small">{k === 'unit-1' ? CHRONO_SRC.u1 : k === 'unit-2' ? CHRONO_SRC.u2 : `Final exam study guide, all ${periods.length} periods. ${ruleText(periods)}`}</p>
       <ChronoDrill key={k} periods={periods} title="Give the dates"/>
       <details className="ref"><summary>Show the study guide list</summary><PeriodLadder periods={periods}/></details>
     </>}
+    {tab === 'essay' && <EssayPractice query={query}/>}
+    {tab === 'terms' && <TermMap/>}
     {tab === 'pictures' && <Pictures/>}
   </div>;
 }

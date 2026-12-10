@@ -12,11 +12,16 @@ export const PLACES = {
   'Nippur': [45.23, 32.13], 'Pasargadae': [53.17, 30.2], 'Persepolis': [52.89, 29.93], 'Qadisiya': [44.3, 31.7], 'Qumran': [35.46, 31.74],
   'Samaria': [35.19, 32.28], 'Samarkand': [66.96, 39.65], 'Seleucia': [44.52, 33.1], 'Siffin': [38.4, 35.9], 'Susa': [48.26, 32.19],
   'Thebes': [32.65, 25.7], 'Ur': [46.1, 30.96], 'Uruk': [45.64, 31.32], 'Yarmuk': [35.9, 32.8], 'Yathrib': [39.61, 24.47],
-  'Çatalhöyük': [32.83, 37.67]
+  'Çatalhöyük': [32.83, 37.67],
+  // Added for Classes 21–27.
+  'Adana': [35.32, 37.0], 'Aleppo': [37.16, 36.2], 'Athens': [23.73, 37.98], 'Beirut': [35.5, 33.89], 'Gallipoli': [26.67, 40.41],
+  'Haifa': [34.99, 32.79], 'Istanbul': [28.98, 41.01], 'Karlowitz': [19.93, 45.2], 'Kuwait': [47.98, 29.37], 'Lydda': [34.89, 31.95],
+  'Rosetta': [30.42, 31.4], 'Samarra': [43.87, 34.2], 'Suez': [32.55, 29.97], 'Tehran': [51.39, 35.69], 'Transjordan': [36.0, 31.6],
+  'Tunis': [10.18, 36.81]
 };
 
 // Places that share a spot with another name.
-export const SAME_AS = {Yathrib: 'Medina', Fustat: 'Cairo'};
+export const SAME_AS = {Yathrib: 'Medina', Fustat: 'Cairo', Istanbul: 'Constantinople'};
 
 // The 30 Map Quiz locations, from the course list (IDs.pdf). River markers snap to the river line when the map is generated.
 // kind: water | river | feature | area (rivers count as bodies of water on the course list)

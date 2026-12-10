@@ -1,10 +1,11 @@
 import React from 'react';
 import {ExternalLink} from 'lucide-react';
 import {PageHead, Divider} from '../components/Layout';
-import {CANVAS_URL, CLASS_LIST, COUNTS, COURSE} from '../content';
+import {CANVAS_URL, COUNTS, COURSE} from '../content';
+
+const LAST_UPDATE = 'Thursday, December 10, 2026';
 
 export default function About() {
-  const pending = CLASS_LIST.filter(c => !c.posted).map(c => c.n);
   return <div className="about-page">
     <PageHead crumbs={[['#/', 'Course map'], [null, 'About']]} eyebrow="About this site" title="An unofficial study aid"/>
     <section className="callout">
@@ -14,14 +15,15 @@ export default function About() {
     <Divider/>
     <h2 className="sec-title">What it is built from</h2>
     <ul className="tips">
-      <li>The {COURSE.term} syllabus: class numbers, dates, titles, guiding questions (paraphrased), and reading and source lists.</li>
-      <li>The lecture slides and class roadmaps for Classes 1–20, paraphrased in plain language. No slide images and no slide text are copied.</li>
-      <li>The Unit Test 1 and Unit Test 2 study guides: test formats, chronology lists, short-ID lists and the 2/2/1 rubric.</li>
+      <li>The {COURSE.term} syllabus, and the Canvas class pages that updated titles and readings for Classes 21–27 when the schedule shifted: class numbers, dates, titles, guiding questions (paraphrased), and reading and source lists.</li>
+      <li>The lecture slides and class roadmaps for all 27 classes, paraphrased in plain language. No slide images and no slide text are copied.</li>
+      <li>The Unit Test 1 and Unit Test 2 study guides, and the final exam study guide as finalized on Dec 10, 2026: formats, chronology lists, short-ID lists, essay themes and the 2/2/1 rubric.</li>
+      <li>The Final Exam assignment page on Canvas: time, place, the handwritten format and the accommodations sign-up.</li>
       <li>Course handouts: the Map Quiz location list, the Section 6 short-ID practice, and the Mesopotamia and Egypt timelines.</li>
     </ul>
-    <p>Each lesson, term, short ID and question is tagged with the class and the file it came from. Readings are listed as citations only: this site does not summarize them.</p>
-    <h2 className="sec-title">What is pending</h2>
-    <p>Classes {pending.join(', ')} have no slides in the course files yet, so their pages show only syllabus information. The final exam study guide has not been posted, so the final’s format is marked pending. These pages fill in as the materials post.</p>
+    <p>Each lesson, term, short ID and question is tagged with the class and the file it came from. Readings are listed as citations only: this site does not summarize them. Essay suggestions and term connections are this site’s own and are labeled that way.</p>
+    <h2 className="sec-title">Last update</h2>
+    <p>Updated on {LAST_UPDATE} for the final exam. All 27 classes now have lessons, and nothing is pending. If the instructors change anything before the exam, Canvas is the source to trust.</p>
     <h2 className="sec-title">By the numbers</h2>
     <p>{COUNTS.posted} class lessons with {COUNTS.beats} parts, {COUNTS.terms} glossary entries, {COUNTS.ids} study-guide short IDs, {COUNTS.questions} practice questions, {COUNTS.events} dated events, {COUNTS.places} pinned places and the {COUNTS.quiz} Map Quiz locations.</p>
     <h2 className="sec-title">Privacy</h2>

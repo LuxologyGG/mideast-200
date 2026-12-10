@@ -1,7 +1,7 @@
 import React, {useMemo} from 'react';
 import {PageHead, Divider} from '../components/Layout';
-import {PeriodLadder} from '../components/Chrono';
-import {CHRONO_SRC, CHRONO_U1, CHRONO_U2, CLASSES, CONTEXT_TIMELINES, EVENTS, UNITS, fmtYear} from '../content';
+import {PeriodLadder, ruleText} from '../components/Chrono';
+import {CHRONO_FINAL, CHRONO_SRC, CHRONO_U1, CHRONO_U2, CLASSES, CONTEXT_TIMELINES, EVENTS, UNITS, fmtYear} from '../content';
 import {setQuery} from '../lib/router';
 import {UNIT_COLORS} from './Home';
 
@@ -9,8 +9,13 @@ export default function Chronology({query}) {
   const unit = Number(query.unit) || 0;
   const events = useMemo(() => EVENTS.filter(e => !unit || CLASSES[e.cls].unit === unit), [unit]);
   return <div className="chrono-page">
-    <PageHead crumbs={[['#/', 'Course map'], [null, 'Chronology']]} eyebrow={`${CHRONO_U1.length + CHRONO_U2.length} study-guide periods · ${EVENTS.length} dated events`} title="Chronology"
+    <PageHead crumbs={[['#/', 'Course map'], [null, 'Chronology']]} eyebrow={`${CHRONO_FINAL.length} final exam periods · ${EVENTS.length} dated events`} title="Chronology"
       sub="The periods each study guide asks for, the reference timelines from the course files, and every dated event in the lessons, in one place."/>
+    <section>
+      <h2 className="sec-title">Final exam periods</h2>
+      <p className="small muted">The finalized final exam guide (Dec 10). {ruleText(CHRONO_FINAL)} <a href="#/test/final?tab=chrono">Drill these</a>.</p>
+      <PeriodLadder periods={CHRONO_FINAL} color="var(--turq)"/>
+    </section>
     <section>
       <h2 className="sec-title">Unit Test 1 periods</h2>
       <p className="small muted">{CHRONO_SRC.u1} <a href="#/test/unit-1?tab=chrono">Drill these</a>.</p>

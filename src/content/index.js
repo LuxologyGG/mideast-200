@@ -8,9 +8,13 @@ import {IDS_U2, TEST2_ORDER, U2Q, U2_LESSONS} from './u2.js';
 import {U2_EXTRA} from './u2-extra.js';
 import {CHRONO_SRC, CHRONO_U1, CHRONO_U2, CONTEXT_TIMELINES, fmtSpan, fmtYear} from './chronology.js';
 import {PLACES, QUIZ, QUIZ_GROUPS, SAME_AS} from './places.js';
+import {IDS_LATE, LATE_LESSONS, LATE_Q} from './late.js';
+import {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GROUPS, FINAL_GUIDE, FINAL_NAMES, FINAL_NEW, FINAL_ORDER, THEMES} from './final.js';
 import images from '../images.json';
 
 export {CANVAS_URL, COURSE, NO_SECTION_NOTE, PARTS, TESTS, UNITS, CHRONO_SRC, CHRONO_U1, CHRONO_U2, CONTEXT_TIMELINES, fmtSpan, fmtYear, PLACES, QUIZ, QUIZ_GROUPS, SAME_AS};
+export {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GROUPS, FINAL_GUIDE, FINAL_NEW, FINAL_ORDER, THEMES};
+export const themeByKey = Object.fromEntries(THEMES.map(t => [t.key, t]));
 
 const unitOf = n => UNITS.find(u => n >= u.classes[0] && n <= u.classes[1]);
 const partOf = n => PARTS.find(p => n >= p.classes[0] && n <= p.classes[1]);
@@ -19,13 +23,16 @@ export const unitByNum = Object.fromEntries(UNITS.map(u => [u.n, u]));
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 export const fmtDate = iso => {const [y, m, d] = iso.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1, d)); return `${DAYS[dt.getUTCDay()]} ${m}/${d}`;};
 
-// Short IDs
+// Short IDs. Names follow the finalized final exam guide; the unit guides' spellings stay searchable as alt.
 const withSrc = (ids, guide) => Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, {key: k, ...v, src: v.src || [`Class ${v.cls} slides`, guide]}]));
-export const IDS = {...withSrc(IDS_U1, 'Test 1 study guide'), ...withSrc(IDS_U2, 'Test 2 study guide')};
-export const ID_ORDER = {'unit-1': TEST1_ORDER, 'unit-2': TEST2_ORDER};
+const ALL_IDS = {...withSrc(IDS_U1, 'Test 1 study guide'), ...withSrc(IDS_U2, 'Test 2 study guide'), ...withSrc(IDS_LATE, 'Final exam study guide')};
+export const IDS = Object.fromEntries(Object.entries(ALL_IDS).map(([k, v]) => [k, FINAL_NAMES[k] ? {...v, name: FINAL_NAMES[k], alt: v.name} : v]));
+export const ID_ORDER = {'unit-1': TEST1_ORDER, 'unit-2': TEST2_ORDER, 'final': FINAL_ORDER};
+export const FINAL_NEW_SET = new Set(FINAL_NEW);
+export const onFinal = k => FINAL_ORDER.includes(k);
 
 // Questions
-export const QUESTIONS = [...U1Q, ...U2Q];
+export const QUESTIONS = [...U1Q, ...U2Q, ...LATE_Q];
 export const qById = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
 
 // Classes
@@ -34,6 +41,7 @@ for (let n = 1; n <= 27; n++) {
   const meta = CLASS_META[n];
   let lesson = U1A[n] || U1B[n] || null;
   if (U2_EXTRA[n]) lesson = {...U2_EXTRA[n], beats: U2_LESSONS[n]?.beats || []};
+  if (LATE_LESSONS[n]) lesson = LATE_LESSONS[n];
   const posted = meta.status === 'posted' && lesson && lesson.beats.length > 0;
   CLASSES[n] = {
     n, ...meta, unit: unitOf(n).n, part: partOf(n),
@@ -55,7 +63,7 @@ const inRange = (n, [a, b]) => n >= a && n <= b;
 export function testPools(key) {
   const t = TESTS[key];
   if (key === 'map-quiz') return {questions: [], ids: [], chrono: []};
-  if (key === 'final') return {questions: QUESTIONS, ids: [...TEST1_ORDER, ...TEST2_ORDER].filter(k => !IDS[k].pending), chrono: [...CHRONO_U1, ...CHRONO_U2]};
+  if (key === 'final') return {questions: QUESTIONS.filter(q => CLASSES[q.cls].posted), ids: FINAL_ORDER.filter(k => !IDS[k].pending), allIds: FINAL_ORDER, chrono: CHRONO_FINAL, themes: THEMES};
   return {
     questions: QUESTIONS.filter(q => inRange(q.cls, t.classes)),
     ids: ID_ORDER[key].filter(k => !IDS[k].pending),
@@ -111,10 +119,12 @@ for (const c of CLASS_LIST) {
   for (const r of [...c.readings, ...c.primary]) SEARCH.push({type: 'Reading', title: r, text: '', href: `#/class/${c.n}`, cls: c.n});
 }
 for (const g of GLOSSARY) SEARCH.push({type: 'Term', title: g.t, text: [g.tr, g.ar, ...g.defs.map(d => d.d)].join(' '), href: `#/glossary?q=${encodeURIComponent(g.t)}`, cls: g.defs[0].cls});
-for (const i of Object.values(IDS)) SEARCH.push({type: 'Short ID', title: i.name, text: [i.intro, i.d1, i.d2, i.sig].join(' '), href: `#/class/${i.cls}?id=${i.key}`, cls: i.cls});
+for (const i of Object.values(IDS)) SEARCH.push({type: 'Short ID', title: i.name, text: [i.alt, i.intro, i.d1, i.d2, i.sig, onFinal(i.key) ? 'final exam' : ''].join(' '), href: `#/class/${i.cls}?id=${i.key}`, cls: i.cls});
+for (const t of THEMES) SEARCH.push({type: 'Essay theme', title: t.name, text: `${t.angle} final exam essay`, href: `#/test/final?tab=essay&theme=${t.key}`});
 for (const s of SECTIONS) SEARCH.push({type: 'Section', title: `Section ${s.n}: ${s.activity}`, text: s.extra || '', href: `#/section/${s.n}`});
 for (const t of Object.values(TESTS)) SEARCH.push({type: 'Test', title: t.name, text: t.format.join(' '), href: `#/test/${t.key}`});
-for (const p of [...CHRONO_U1, ...CHRONO_U2]) SEARCH.push({type: 'Period', title: p.name, text: `${fmtSpan(p)} ${p.hook}`, href: '#/chronology', cls: p.cls});
+const finalNames = new Set(CHRONO_FINAL.map(p => norm(p.name).replace(/^the /, '').replace(/\s*\(.*\)$/, '')));
+for (const p of [...CHRONO_FINAL, ...[...CHRONO_U1, ...CHRONO_U2].filter(p => !finalNames.has(norm(p.name).replace(/\s*\(.*\)$/, '')))]) SEARCH.push({type: 'Period', title: p.name, text: `${fmtSpan(p)} ${p.hook}`, href: '#/chronology', cls: p.cls});
 for (const q of QUIZ) SEARCH.push({type: 'Map', title: q.name, text: 'map quiz location', href: '#/test/map-quiz'});
 for (const p of Object.keys(PLACE_CLASSES)) SEARCH.push({type: 'Place', title: p, text: `Pinned in class ${PLACE_CLASSES[p].join(', ')}`, href: `#/map?place=${encodeURIComponent(p)}`});
 const IDX = SEARCH.map(e => ({e, title: norm(e.title), text: norm(e.text)}));

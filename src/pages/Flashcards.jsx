@@ -4,14 +4,15 @@ import {Check, RotateCcw, Undo2} from 'lucide-react';
 import GeoMap, {GEO} from '../components/GeoMap';
 import {QUIZ_BOX} from '../components/MapQuiz';
 import {PageHead} from '../components/Layout';
-import {CHRONO_U1, CHRONO_U2, CLASSES, GLOSSARY, IDS, QUIZ, UNITS, fmtSpan} from '../content';
+import {CHRONO_FINAL, CHRONO_U1, CHRONO_U2, CLASSES, FINAL_NEW_SET, FINAL_ORDER, GLOSSARY, IDS, QUIZ, UNITS, fmtSpan} from '../content';
 import {setQuery} from '../lib/router';
 import {rateCard, shuffle, useProgress} from '../lib/store';
 
 const DECKS = {
   terms: {label: 'Key terms', cards: GLOSSARY.filter(g => !g.id).map(g => ({id: `t:${g.t}`, unit: CLASSES[g.defs[0].cls].unit, front: g.t, ar: g.ar, back: g.defs.map(d => d.d).join(' '), src: g.defs.map(d => `Class ${d.cls}`).join(', ')}))},
   ids: {label: 'Short IDs', cards: Object.values(IDS).filter(i => !i.pending).map(i => ({id: `i:${i.key}`, unit: CLASSES[i.cls].unit, front: i.name, back: i.intro, more: [i.d1, i.d2, i.sig], src: `Class ${i.cls}`}))},
-  periods: {label: 'Periods', cards: [...CHRONO_U1.map(p => ({...p, unit: 1})), ...CHRONO_U2.map(p => ({...p, unit: 2}))].map(p => ({id: `p:${p.id}`, unit: p.unit, front: p.name, back: fmtSpan(p), more: [p.hook], src: `Test ${p.unit} study guide`}))},
+  final: {label: 'Final exam IDs', cards: FINAL_ORDER.map(k => IDS[k]).map(i => ({id: `i:${i.key}`, unit: CLASSES[i.cls].unit, front: i.name, back: i.intro, more: [i.d1, i.d2, i.sig], src: `Class ${i.cls}${FINAL_NEW_SET.has(i.key) ? ' · new on the final' : ''}`}))},
+  periods: {label: 'Periods', cards: [...CHRONO_FINAL.map(p => ({...p, unit: CLASSES[p.cls].unit, guide: 'Final exam study guide'})), ...CHRONO_U1.filter(p => ['neolithic', 'roman-byzantine', 'late-antiquity'].includes(p.id)).map(p => ({...p, unit: 1, guide: 'Test 1 study guide'}))].map(p => ({id: `p:${p.id}`, unit: p.unit, front: p.name, back: fmtSpan(p), more: [p.hook], src: p.guide}))},
   map: {label: 'Map Quiz', cards: QUIZ.map(q => ({id: `m:${q.id}`, unit: 1, front: q.name, map: q.id, src: 'Course location list'}))}
 };
 

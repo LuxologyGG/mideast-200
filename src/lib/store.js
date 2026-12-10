@@ -2,7 +2,7 @@
 import {useSyncExternalStore} from 'react';
 
 const KEY = 'me200.progress.v3';
-const blank = () => ({read: {}, beat: {}, checks: {}, q: {}, ids: {}, chrono: {}, map: {}, cards: {}, tests: {}, last: null});
+const blank = () => ({read: {}, beat: {}, checks: {}, q: {}, ids: {}, chrono: {}, map: {}, cards: {}, tests: {}, essays: {}, last: null});
 function load() {
   try {return {...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}')};}
   catch {return blank();}
@@ -29,6 +29,7 @@ export const setBeat = (cls, i) => update(s => ({...s, beat: {...s.beat, [cls]: 
 export const markRead = cls => update(s => ({...s, read: {...s.read, [cls]: Date.now()}}));
 export const passCheck = (cls, tries) => update(s => ({...s, checks: {...s.checks, [cls]: {at: Date.now(), tries}}}));
 export const saveTest = (key, result) => update(s => ({...s, tests: {...s.tests, [key]: {last: result, best: Math.max(result.pct, s.tests[key]?.best || 0)}}}));
+export const saveEssay = (key, text) => update(s => {const e = {...(s.essays || {})}; if (text.trim()) e[key] = {text, at: Date.now()}; else delete e[key]; return {...s, essays: e};});
 export const setLast = href => {if (state.last !== href) update(s => ({...s, last: href}));};
 export function rateCard(id, good) {
   update(s => {

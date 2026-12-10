@@ -1,7 +1,7 @@
 import React from 'react';
 import {ArrowRight} from 'lucide-react';
 import {Divider, PageHead} from '../components/Layout';
-import {CLASS_LIST, ID_ORDER, IDS, SECTIONS, TESTS, UNITS, CHRONO_U1, CHRONO_U2, fmtDate} from '../content';
+import {CLASS_LIST, ID_ORDER, IDS, SECTIONS, TESTS, UNITS, CHRONO_FINAL, CHRONO_U1, CHRONO_U2, fmtDate} from '../content';
 import {useProgress} from '../lib/store';
 import {ClassRow} from './Home';
 
@@ -13,13 +13,14 @@ export default function UnitPage({n}) {
   const posted = classes.filter(c => c.posted);
   const t = TESTS[u.test];
   const idKeys = (ID_ORDER[u.test] || []).filter(k => !IDS[k].pending);
-  const chrono = u.n === 1 ? CHRONO_U1 : u.n === 2 ? CHRONO_U2 : [];
+  const chrono = u.n === 1 ? CHRONO_U1 : u.n === 2 ? CHRONO_U2 : CHRONO_FINAL;
   const steps = [
     {h: 'Read each lesson', d: 'Step through the parts of each class lesson, in order.', done: posted.filter(c => prog.read[c.n]).length, of: posted.length, href: posted[0] ? `#/class/${posted.find(c => !prog.read[c.n])?.n || posted[0].n}` : null},
     {h: 'Pass each class check', d: 'Five questions per class. Misses come back until you get them right.', done: posted.filter(c => prog.checks[c.n]).length, of: posted.length, href: posted[0] ? `#/class/${posted.find(c => !prog.checks[c.n])?.n || posted[0].n}?go=check` : null},
-    idKeys.length && {h: 'Write the short IDs', d: 'Practice every ID on the study guide and score yourself on the 2/2/1 rubric.', done: idKeys.filter(k => (prog.ids[k]?.best || 0) >= 4).length, of: idKeys.length, href: `#/test/${u.test}?tab=ids`, note: 'scored 4 or 5'},
-    chrono.length && {h: 'Learn the chronology', d: 'Give the start and end of each period on the study guide.', done: chrono.filter(p => prog.chrono[p.id]?.last).length, of: chrono.length, href: `#/test/${u.test}?tab=chrono`, note: 'right on last try'},
-    {h: `Take a practice ${t.name}`, d: t.pending ? 'The format is pending until the study guide posts. A cumulative practice set is ready now.' : 'Same sections as the study guide, with an optional timer.', done: prog.tests[u.test] ? 1 : 0, of: 1, href: `#/test/${u.test}`, note: prog.tests[u.test] ? `best ${prog.tests[u.test].best}%` : null}
+    idKeys.length && {h: 'Write the short IDs', d: u.n === 3 ? `Practice all ${idKeys.length} IDs on the final exam guide, the 13 new ones first, and score yourself on the 2/2/1 rubric.` : 'Practice every ID on the study guide and score yourself on the 2/2/1 rubric.', done: idKeys.filter(k => (prog.ids[k]?.best || 0) >= 4).length, of: idKeys.length, href: `#/test/${u.test}?tab=ids`, note: 'scored 4 or 5'},
+    chrono.length && {h: 'Learn the chronology', d: u.n === 3 ? 'Give the start and end of all 19 periods on the final exam guide.' : 'Give the start and end of each period on the study guide.', done: chrono.filter(p => prog.chrono[p.id]?.last).length, of: chrono.length, href: `#/test/${u.test}?tab=chrono`, note: 'right on last try'},
+    u.n === 3 && {h: 'Practice a thematic essay', d: 'Choose 1 of 2 themes and write about three paragraphs with examples from different periods.', done: Object.keys(prog.essays || {}).length ? 1 : 0, of: 1, href: '#/test/final?tab=essay', note: Object.keys(prog.essays || {}).length ? `${Object.keys(prog.essays).length} saved` : null},
+    {h: `Take a practice ${t.name}`, d: u.n === 3 ? 'The full format of the finalized guide, with an optional 80-minute timer.' : 'Same sections as the study guide, with an optional timer.', done: prog.tests[u.test] ? 1 : 0, of: 1, href: `#/test/${u.test}`, note: prog.tests[u.test] ? `best ${prog.tests[u.test].best}%` : null}
   ].filter(Boolean);
   return <div className="unit-page">
     <PageHead crumbs={[['#/', 'Course map'], [null, `Unit ${u.n}`]]} eyebrow={`Unit ${u.n} · Classes ${u.classes[0]}–${u.classes[1]} · ${u.span}`} title={u.title} sub={u.blurb}/>

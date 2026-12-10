@@ -23,14 +23,17 @@ export function parseRange(text) {
   const eraA = a.era || b.era || 1, eraB = b.era || 1;
   return [a.y * eraA, b.y * eraB];
 }
+// Unit lists: within 50 years. Final list: within 50 years before 1750, the guide's own years after.
+export const tolFor = (p, y) => p.rule === 'final' && y > 1750 ? 0 : 50;
 export function gradeRange(p, text) {
   const r = parseRange(text);
   if (!r) return {ok: false, parsed: false};
   const [s, e] = r;
-  const sOk = p.startLabel === 'early CE' ? s >= 1 && s <= 150 : Math.abs(s - p.start) <= 50;
-  const eOk = p.endLabel === '1400s CE' ? e >= 1350 && e <= 1550 : Math.abs(e - p.end) <= 50;
+  const sOk = p.startLabel === 'early CE' ? s >= 1 && s <= 150 : Math.abs(s - p.start) <= tolFor(p, p.start);
+  const eOk = p.endLabel === '1400s CE' ? e >= 1350 && e <= 1550 : Math.abs(e - p.end) <= tolFor(p, p.end);
   return {ok: sOk && eOk, parsed: true, sOk, eOk};
 }
+export const ruleText = periods => periods.some(p => p.rule === 'final') ? 'Before 1750, within 50 years counts; after 1750, give the guide’s years.' : 'Counted right within 50 years.';
 
 export function ChronoInput({p, value, onChange, result, num}) {
   return <div className={`chrono-row ${result ? (result.ok ? 'ok' : 'no') : ''}`}>
@@ -49,7 +52,7 @@ export function ChronoDrill({periods, title}) {
   const p = periods.find(x => x.id === order[i]);
   const check = () => {const r = gradeRange(p, val); if (!r.parsed) {setRes(r); return;} setRes(r); markChrono(p.id, r.ok); if (r.ok) setRight(n => n + 1);};
   const next = () => {setI(n => n + 1); setVal(''); setRes(null);};
-  if (i >= order.length) return <div className="check done"><Sparkles size={22}/><div><h3>{right} of {order.length} within 50 years.</h3></div><button className="btn ghost" onClick={() => {setI(0); setRight(0); setVal(''); setRes(null);}}><RotateCcw size={14}/> Again</button></div>;
+  if (i >= order.length) return <div className="check done"><Sparkles size={22}/><div><h3>{right} of {order.length} right.</h3><p className="small muted">{ruleText(periods)}</p></div><button className="btn ghost" onClick={() => {setI(0); setRight(0); setVal(''); setRes(null);}}><RotateCcw size={14}/> Again</button></div>;
   return <div className="check chrono-drill">
     <div className="check-top"><p className="eyebrow">{title} · {i + 1} of {order.length}</p><span className="muted small">{right} right</span></div>
     <form key={p.id} onSubmit={e => {e.preventDefault(); if (res?.parsed) next(); else check();}}>
@@ -58,7 +61,7 @@ export function ChronoDrill({periods, title}) {
         {!res?.parsed ? <button key="check" className="btn primary" type="submit">Check</button> : <button key="next" className="btn primary" type="submit" autoFocus>Next <ArrowRight size={15}/></button>}</div>
       {res && !res.parsed && <p className="small warn">Write a range, like 750–950 or 900–610 BCE.</p>}
       {res?.parsed && <motion.div className={`feedback ${res.ok ? 'ok' : 'no'}`} initial={{opacity: 0, y: 6}} animate={{opacity: 1, y: 0}}>
-        <p><b>{res.ok ? 'Within 50 years.' : 'Not within 50 years.'}</b> {fmtSpan(p)}. {p.hook}</p>
+        <p><b>{res.ok ? 'Counts as right.' : (!res.sOk && tolFor(p, p.start) === 0) || (!res.eOk && tolFor(p, p.end) === 0) ? 'Not quite: after 1750, use the guide’s years.' : 'Not within 50 years.'}</b> {fmtSpan(p)}. {p.hook}</p>
       </motion.div>}
     </form>
   </div>;

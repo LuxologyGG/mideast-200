@@ -1,8 +1,8 @@
 import React, {useState} from 'react';
-import {ArrowRight, BookOpen, Check, CircleDot, Clock3, MapPinned, Search} from 'lucide-react';
+import {ArrowRight, BookOpen, CalendarClock, Check, CircleDot, Clock3, MapPinned, Search} from 'lucide-react';
 import GeoMap, {GEO} from '../components/GeoMap';
 import {Disclaimer, Divider, SearchResults} from '../components/Layout';
-import {CLASSES, CLASS_LIST, COUNTS, PLACE_CLASSES, POSTED, SECTIONS, TESTS, UNITS, fmtDate} from '../content';
+import {CHRONO_FINAL, CLASSES, CLASS_LIST, COUNTS, FINAL_NEW, FINAL_ORDER, PLACE_CLASSES, POSTED, SECTIONS, TESTS, THEMES, UNITS, fmtDate} from '../content';
 import {useProgress} from '../lib/store';
 import {go} from '../lib/router';
 
@@ -33,7 +33,7 @@ export default function Home() {
       <div className="hero-text">
         <p className="eyebrow">MIDEAST 200 · Introduction to the Middle East · Fall 2026</p>
         <h1>The whole course, class by class</h1>
-        <p className="lede">Plain-language lessons for every class with posted slides, key terms with Arabic and Persian script, primary sources, maps and practice checks, plus practice tests in each study guide’s format. Go at your own pace; progress stays in your browser.</p>
+        <p className="lede">Plain-language lessons for all 27 classes, key terms with Arabic and Persian script, primary sources, maps and practice checks, plus practice tests in each study guide’s format, up to the final exam. Go at your own pace; progress stays in your browser.</p>
         <div className="hero-search">
           <Search size={18}/>
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search everything: classes, terms, IDs, sources, places" aria-label="Search the site"/>
@@ -57,11 +57,18 @@ export default function Home() {
       <div className="mine"><b>{passed}/{POSTED.length}</b><span>checks you’ve passed</span></div>
     </section>
 
+    {Date.now() < Date.parse('2026-12-17T23:00:00Z') && <a className="final-cta" href="#/test/final">
+      <CalendarClock size={20}/>
+      <span><b>Final Exam · Thu 12/17, 4:00–6:00 pm · UMMA Auditorium</b>
+        <small>Study guide finalized Dec 10: {FINAL_ORDER.length} IDs ({FINAL_NEW.length} new), {CHRONO_FINAL.length} periods and {THEMES.length} essay themes. Practice the full format, write essays and drill the new terms.</small></span>
+      <ArrowRight size={16}/>
+    </a>}
+
     {last && <a className="continue" href={last}><Clock3 size={16}/> Pick up where you left off: <b>{lastLabel}</b> <ArrowRight size={15}/></a>}
 
     <Divider/>
     <h2 className="sec-title">Course map</h2>
-    <p className="muted">Each class page has its lesson, key terms, primary sources and a practice check. <span className="chip pend">Pending</span> means the slides are not in the course files yet.</p>
+    <p className="muted">Each class page has its lesson, key terms, primary sources and a practice check.{POSTED.length < CLASS_LIST.length && <> <span className="chip pend">Pending</span> means the slides are not in the course files yet.</>}</p>
     <div className="coursemap">
       {UNITS.map(u => <section key={u.n} className={`unitcol u${u.n}`}>
         <header><a href={`#/unit/${u.n}`}><span className="eyebrow">Unit {u.n} · {u.span}</span><h3>{u.title}</h3></a></header>

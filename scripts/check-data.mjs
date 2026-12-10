@@ -9,12 +9,15 @@ import {CLASS_META, SECTION_META, TESTS, UNITS} from '../src/content/schedule.js
 import {CHRONO_U1, CHRONO_U2} from '../src/content/chronology.js';
 import {PLACES, QUIZ, SAME_AS} from '../src/content/places.js';
 import {GEO} from '../src/generated/geo.js';
+import {IDS_LATE, LATE_LESSONS, LATE_Q} from '../src/content/late.js';
+import {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GUIDE, FINAL_NAMES, FINAL_NEW, FINAL_ORDER, THEMES} from '../src/content/final.js';
 
 const errors = [];
 const fail = m => errors.push(m);
-const IDS = {...IDS_U1, ...IDS_U2};
+const IDS = {...IDS_U1, ...IDS_U2, ...IDS_LATE};
 const lessons = {...U1A, ...U1B};
 for (const n of Object.keys(U2_EXTRA)) lessons[n] = {...U2_EXTRA[n], beats: U2_LESSONS[n]?.beats || []};
+for (const n of Object.keys(LATE_LESSONS)) lessons[n] = LATE_LESSONS[n];
 
 for (let n = 1; n <= 27; n++) {
   const m = CLASS_META[n];
@@ -38,7 +41,7 @@ for (let n = 1; n <= 27; n++) {
   for (const s of L?.sources || []) if (!s.name || !s.note) fail(`Class ${n}: source missing name or note`);
 }
 
-const qs = [...U1Q, ...U2Q];
+const qs = [...U1Q, ...U2Q, ...LATE_Q];
 const seen = new Set();
 for (const q of qs) {
   if (seen.has(q.id)) fail(`Duplicate question id ${q.id}`);
@@ -49,16 +52,37 @@ for (const q of qs) {
   if (q.type === 'mc' && !(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < (q.options || []).length)) fail(`${q.id}: answer index out of range`);
   if (!['tf', 'mc'].includes(q.type)) fail(`${q.id}: unknown type`);
 }
-for (let n = 1; n <= 20; n++) if (qs.filter(q => q.cls === n).length < 5) fail(`Class ${n} has fewer than 5 questions`);
+for (let n = 1; n <= 27; n++) if (CLASS_META[n].status === 'posted' && qs.filter(q => q.cls === n).length < 5) fail(`Class ${n} has fewer than 5 questions`);
+for (let n = 1; n <= 27; n++) if (CLASS_META[n].status !== 'posted') fail(`Class ${n} is still pending`);
 
 for (const [order, ids, label] of [[TEST1_ORDER, IDS_U1, 'Test 1'], [TEST2_ORDER, IDS_U2, 'Test 2']]) {
   if (new Set(order).size !== Object.keys(ids).length || order.some(k => !ids[k])) fail(`${label} ID order does not match its IDs`);
-  for (const [k, v] of Object.entries(ids)) if (!v.pending && !(v.intro && v.d1 && v.d2 && v.sig && v.name && v.cls)) fail(`${label} ID ${k} is incomplete`);
+}
+for (const [k, v] of Object.entries(IDS)) {
+  const done = IDS_LATE[k] || v;
+  if (!(done.intro && done.d1 && done.d2 && done.sig && done.name && done.cls)) fail(`ID ${k} is incomplete`);
+  if (done.pending) fail(`ID ${k} is still pending`);
+  if (!CLASS_META[done.cls]) fail(`ID ${k} points to unknown class ${done.cls}`);
 }
 if (TEST1_ORDER.length !== 32 || TEST2_ORDER.length !== 25) fail('Study guide ID counts changed (expected 32 and 25)');
+if (FINAL_ORDER.length !== 66 || new Set(FINAL_ORDER).size !== 66) fail('Final exam ID list must have 66 unique terms');
+for (const k of FINAL_ORDER) if (!IDS[k]) fail(`Final term ${k} has no model ID`);
+if (FINAL_NEW.length !== 13 || FINAL_NEW.some(k => !FINAL_ORDER.includes(k))) fail('Final exam must flag 13 new terms, all on the list');
+for (const k of FINAL_DROPPED) if (FINAL_ORDER.includes(k) || !IDS[k]) fail(`Dropped term ${k} is misfiled`);
+if ([...TEST1_ORDER, ...TEST2_ORDER].filter(k => !FINAL_DROPPED.includes(k)).some(k => !FINAL_ORDER.includes(k))) fail('A unit-guide term is missing from the final list');
+for (const k of Object.keys(FINAL_NAMES)) if (!IDS[k]) fail(`Final name for unknown ID ${k}`);
+if (THEMES.length !== 10) fail('Final exam must list 10 essay themes');
+for (const t of THEMES) {
+  if (!t.key || !t.name || !t.angle || t.pairs.length < 2) fail(`Theme ${t.name} is incomplete`);
+  for (const k of [...t.use, ...t.pairs.flatMap(p => p.slice(0, 2))]) if (!FINAL_ORDER.includes(k)) fail(`Theme ${t.name} suggests ${k}, which is not on the final`);
+}
+for (const [a, b, why] of CONNECTIONS) if (!FINAL_ORDER.includes(a) || !FINAL_ORDER.includes(b) || !why) fail(`Bad connection ${a}–${b}`);
+for (const m of COMMON_MISTAKES) if (!CLASS_META[m.cls] || !m.text) fail('Bad common-mistake entry');
+if (FINAL_GUIDE.format.reduce((a, f) => a + f[2], 0) !== 100) fail('Final exam sections must total 100 points');
 
 for (const p of [...CHRONO_U1, ...CHRONO_U2]) if (!(p.start < p.end) || !p.name || !p.hook) fail(`Period ${p.id} is malformed`);
-if (CHRONO_U1.length !== 12 || CHRONO_U2.length !== 9) fail('Chronology counts changed (expected 12 and 9)');
+for (const p of CHRONO_FINAL) if (!(p.start < p.end) || !p.name || !p.hook || !CLASS_META[p.cls]) fail(`Final period ${p.id} is malformed`);
+if (CHRONO_U1.length !== 12 || CHRONO_U2.length !== 9 || CHRONO_FINAL.length !== 19) fail('Chronology counts changed (expected 12, 9 and 19)');
 if (QUIZ.length !== 30) fail('Map Quiz must have 30 locations');
 for (const q of QUIZ) if (!GEO.quiz[q.id]) fail(`Map Quiz location ${q.id} has no map position`);
 for (const s of SECTION_META) for (const c of s.classes) if (!CLASS_META[c]) fail(`Section ${s.n} links unknown class ${c}`);
@@ -71,7 +95,7 @@ const walk = (v, path) => {
   else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
 };
-walk({U1A, U1B, U1Q, IDS_U1, IDS_U2, U2Q, U2_LESSONS, U2_EXTRA, CLASS_META, SECTION_META, TESTS, UNITS, CHRONO_U1, CHRONO_U2, QUIZ}, 'content');
+walk({U1A, U1B, U1Q, IDS_U1, IDS_U2, U2Q, U2_LESSONS, U2_EXTRA, CLASS_META, SECTION_META, TESTS, UNITS, CHRONO_U1, CHRONO_U2, QUIZ, LATE_LESSONS, LATE_Q, IDS_LATE, CHRONO_FINAL, THEMES, CONNECTIONS, COMMON_MISTAKES, FINAL_GUIDE, FINAL_NAMES}, 'content');
 
 if (errors.length) {console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1);}
-console.log(`Content OK: 27 classes, ${Object.values(lessons).reduce((a, l) => a + l.beats.length, 0)} lesson parts, ${qs.length} questions, ${Object.keys(IDS).length} short IDs, ${CHRONO_U1.length + CHRONO_U2.length} periods, ${Object.keys(PLACES).length} places, ${QUIZ.length} quiz locations.`);
+console.log(`Content OK: 27 classes, ${Object.values(lessons).reduce((a, l) => a + l.beats.length, 0)} lesson parts, ${qs.length} questions, ${Object.keys(IDS).length} short IDs (${FINAL_ORDER.length} on the final, ${FINAL_NEW.length} new), ${CHRONO_U1.length + CHRONO_U2.length} unit periods + ${CHRONO_FINAL.length} final periods, ${THEMES.length} essay themes, ${Object.keys(PLACES).length} places, ${QUIZ.length} quiz locations.`);

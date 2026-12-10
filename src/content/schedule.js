@@ -1,5 +1,6 @@
-// Course structure from the Fall 2026 MIDEAST 200 syllabus (last updated 31 Aug 2026) and the two unit test study guides.
-// Guiding questions are paraphrased from the syllabus. Readings are citations only: read them in full on Canvas.
+// Course structure from the Fall 2026 MIDEAST 200 syllabus (last updated 31 Aug 2026), the unit and final study guides,
+// and the Canvas class pages, which updated titles and readings for Classes 21–27 when the schedule shifted.
+// Guiding questions are paraphrased (qsrc says from where). Readings are citations only: read them in full on Canvas.
 
 export const CANVAS_URL = 'https://canvas.umich.edu/';
 export const COURSE = {
@@ -15,8 +16,8 @@ export const UNITS = [
     blurb: 'Defining the region and its categories, then early farming, writing and states, the empires of Mesopotamia, Egypt, Nubia and Iran, and the religions of the Hellenistic and Sasanian worlds.'},
   {n: 2, title: 'Medieval and Early Modern', span: 'About 450 to 1700 CE', classes: [13, 21], test: 'unit-2', sections: [7, 11],
     blurb: 'Armenia between empires, the Believers’ movement and the caliphates, Turkic and Mongol rule, Sufi networks, and the Safavid and Ottoman empires.'},
-  {n: 3, title: 'Colonialism and Its Legacies', span: 'About 1798 to the present', classes: [22, 27], test: 'final', sections: [13, 14],
-    blurb: 'Napoleon in Egypt, Greek independence and philhellenism, the mandates in the Levant, the anti-colonial revolutions in Egypt and Iran, and Iraq in the 21st century.'}
+  {n: 3, title: 'Colonialism and Its Legacies', span: 'About 1700 to the present', classes: [22, 27], test: 'final', sections: [12, 13],
+    blurb: 'Napoleon in Egypt and modern Orientalism, Greek independence and nationalism, Ottoman reform and World War I, the mandates and Palestine, Atatürk’s Turkey and Pahlavi Iran, Nasser and the Cold War, the Iranian Revolution and the Gulf Wars.'}
 ];
 
 export const PARTS = [
@@ -44,7 +45,7 @@ export const CLASS_META = {
     questions: ['How have modern ideas of race been projected onto Mesopotamian sources?', 'How did Mesopotamian ways of marking outsiders resemble modern race, and how did they differ?'],
     readings: ['Collins 2021, pp. 39–46, 56–58', 'Bahrani 2006'], primary: ['The Marriage of Martu']},
   6: {date: '2026-09-17', title: 'Religion, Law, and Orientalism: Interpreting Hammurabi’s “Law Code”', status: 'posted',
-    questions: ['What is Orientalism, and how did literal readings of Hammurabi’s stele feed Orientalist assumptions?', 'How does the stele present ideal justice, and should it be read as “law” at all?'],
+    questions: ['What is Orientalism, and how did reading Hammurabi’s stele too literally feed Orientalist assumptions?', 'How does the stele present ideal justice, and should it be read as “law” at all?'],
     readings: ['Said, “My Thesis”', 'Said 1998, video (dir. Sut Jhally)', 'Van De Mieroop 2005, ch. 8'], primary: ['Stele of Hammurabi (Louvre SB 8)', 'Laws of Hammurabi (tr. Roth)']},
   7: {date: '2026-09-22', title: 'Ancient Egypt: Kingship and its Complications', guest: 'Prof. Katherine Davis', status: 'posted',
     questions: ['How did living and working conditions for laborers and administrators differ between the two Egyptian case studies?', 'Does knowing about the non-royal people behind building projects change how you see those monuments and their role?'],
@@ -88,25 +89,34 @@ export const CLASS_META = {
   20: {date: '2026-11-10', title: 'Social Life and Urbanity in Safavid Iran', status: 'posted',
     questions: ['What were the main institutions of city life in the early modern period?', 'How did they help people form new senses of space, time and society?'],
     readings: ['Emami 2024, pp. 185–208'], primary: ['Safavid paintings', 'Optional: Ashiq, “Guide for Strolling in Isfahan” (tr. Emami)']},
-  21: {date: '2026-11-12', title: 'The New Rome, the New Caliphate: The Ottomans and Universal Empire', status: 'pending',
+  21: {date: '2026-11-12', title: 'The New Rome, the New Caliphate: The Ottomans and Universal Empire', status: 'posted', qsrc: 'slides',
+    note: 'The syllabus set Unit Test 2 for this class. It moved to Tue 11/17, and this lecture ended with a Test 2 review.',
     questions: ['How did the Ottomans claim legitimacy before rival powers and their own elites?', 'How did they build and “package” their empire over the centuries?'],
-    readings: ['Kafadar 1994, “The Ottomans and Europe,” pp. 589–625'], primary: ['Video: Emine Fetvacı, “Ottoman Illustrated Histories” (Khamseen, 2020)', 'Agostino Veneziano’s engraving of Süleyman I in a four-tiered helmet-crown']},
-  22: {date: '2026-11-17', title: 'Napoleon in Egypt', status: 'pending', note: 'The Test 2 study guide set Unit Test 2 for this date, so check Canvas for when this class meets.',
+    readings: ['Necipoğlu 1991, “Conclusion: The Topkapı and Other Palatine Traditions,” in Architecture, Ceremonial, and Power, pp. 242–250 only'],
+    primary: ['Video: Emine Fetvacı, “Ottoman Illustrated Histories” (Khamseen, 2020)', 'Agostino Veneziano’s engraving of Süleyman I in a four-tiered helmet-crown', 'Süleyman I’s letter to Francis I of France']},
+  22: {date: '2026-11-17', title: 'Napoleon in Egypt', status: 'posted', qsrc: 'roadmap', note: 'Unit Test 2 was given in this class, before the lecture.',
     questions: ['What global changes in the 1600s and 1700s affected Middle Eastern states and societies, and how?', 'Why did France invade Egypt, and how was the invasion justified?', 'How did the invasion shape the European study of the Middle East?'],
-    readings: ['Cleveland and Bunton 2016, pp. 46–48', 'Tignor 1993, pp. 2–14'], primary: ['al-Jabartī’s Chronicle (in Tignor 1993), pp. 24–30']},
-  23: {date: '2026-11-19', title: 'How Greece Became the West: Orientalism, Philhellenism, and International Politics', status: 'pending',
+    readings: ['Cleveland and Bunton 2016, “The Loss of Ottoman Superiority,” pp. 46–48', 'Tignor 1993, pp. 2–14'], primary: ['al-Jabartī’s Chronicle (in Tignor 1993), pp. 24–30']},
+  23: {date: '2026-11-19', title: 'How Greece Became the West: Orientalism, Philhellenism, and International Politics', status: 'posted', qsrc: 'roadmap',
+    note: 'The slides title this lecture “…Orientalism, Philhellenism, and Nationalism.” No section Fri 11/20 and no lectures 11/24 or 11/26 (Thanksgiving week).',
     questions: ['How are European imperialism and the rise of nationalism in the Eastern Mediterranean connected?', 'What did political and intellectual figures do to resist or roll back European dominance in the region?'],
-    readings: ['Kotsonis 2025, pp. 1–7', 'Cleveland and Bunton 2016, pp. 61–73, 89–92'], primary: ['Byron, “The Isles of Greece”', 'Statue of Theodore Kolokotronis']},
-  24: {date: '2026-12-01', title: 'Divide and Conquer: Colonialism and Nationalism in the Levant', status: 'pending',
-    questions: ['Why did British and French officials stir up tension between groups they ruled, and how did it affect independence movements?', 'What part did British colonialism and European antisemitism play in the founding of Israel?', 'How does the Israel/Palestine conflict resemble other national conflicts that followed colonial rule?'],
-    readings: ['Cleveland and Bunton 2016, pp. 206–219'], primary: ['Balfour Declaration', 'Sykes-Picot Agreement (with map)', 'Letter from Henry McMahon to Sharif Hussein of Mecca, 24 October 1915']},
-  25: {date: '2026-12-03', title: 'Two Anti-Colonial Revolutions: Egypt (1952) and Iran (1978)', status: 'pending',
-    questions: ['How did Nasser and Khomeini put anti-imperial feeling and rhetoric to work?', 'How did their visions of a decolonized Middle East differ?'],
-    readings: ['Amin, Fortna and Frierson, eds., The Modern Middle East: A Sourcebook for History (2006), pp. 73–84, 273–83'], primary: ['Nasser, from Egypt’s Liberation (1953)', 'Shariati, from Approaches to the Understanding of Islam (1968)']},
-  26: {date: '2026-12-08', title: 'Stages of American Empire: Iraq in the 21st Century', status: 'pending',
-    questions: ['How did American involvement with Iraq’s revolutionary governments change across the 1990s and early 2000s, especially after the Soviet collapse?', 'Which parts of Iraqi and Mesopotamian history come back in The Iraqi Nights and The Book of Collateral Damage, and why do they matter?'],
-    readings: ['Cleveland and Bunton 2016, ch. 25, pp. 519–524'], primary: ['Dunya Mikhail, The Iraqi Nights', 'Sinan Antoon, The Book of Collateral Damage']},
-  27: {date: '2026-12-10', title: 'Course Wrap-up', status: 'pending', questions: [], readings: [], primary: []}
+    readings: ['Kotsonis 2025, pp. 1–7', 'Cleveland and Bunton 2016, “The Beginnings of the Era of Transformation,” pp. 61–73, 89–92'], primary: ['Byron, “The Isles of Greece”', 'Statue of Theodoros Kolokotronis (from the Kotsonis reading)']},
+  24: {date: '2026-12-01', title: 'Divide and Conquer: Colonialism and Nationalism (Part 1)', status: 'posted', qsrc: 'roadmap',
+    note: 'The instructors split this topic and its reading across Classes 24 and 25, so the last syllabus topics each moved back one class.',
+    questions: ['How did the Ottomans try to build a national identity of their own?', 'What happens when a multi-ethnic empire, with its own internal hierarchies, gives way to a nation-state model of one nation, one land, one language?', 'Why did British and French officials stir up tension between the groups they ruled, and how did that shape independence movements?'],
+    readings: ['Cleveland and Bunton 2016, “The Arab Struggle for Independence,” pp. 206–219'], primary: ['Balfour Declaration', 'Sykes-Picot Agreement (with map)', 'Letter from Henry McMahon to Sharif Hussein of Mecca, 24 October 1915']},
+  25: {date: '2026-12-03', title: 'Divide and Conquer: Colonialism and Nationalism (Part 2)', status: 'posted', qsrc: 'roadmap',
+    note: 'The first version of the final exam study guide was posted after this class (Dec 3). The finalized guide followed on Dec 10.',
+    questions: ['How did Europe’s imagined racial split between “Aryans” and “Semites” shape how new states were founded and held together, about 1900–1950?', 'How does the conflict in Israel/Palestine resemble other national conflicts that followed colonial rule?'],
+    readings: ['Optional: Cleveland, A History of the Modern Middle East, ch. 10, “Authoritarian Reform in Turkey and Iran”', 'Optional: Cleveland, A History of the Modern Middle East, ch. 13, “The Palestine Mandate and the Birth of the State of Israel”'], primary: []},
+  26: {date: '2026-12-08', title: 'Two Anti-Colonial Revolutions: Egypt (1952) and Iran (1978)', status: 'posted', qsrc: 'slides',
+    note: 'The syllabus topic for Class 25, moved back one class. The slides title it “Anti-Colonial Movements,” and its Iran section continues in Class 27.',
+    questions: ['How did British colonialism together with Zionist nationalism affect Palestinian communities?', 'How did Nasser and Khomeini put anti-imperial feeling and rhetoric to work?', 'How were their plans for a Middle East free of colonial rule different?'],
+    readings: ['Amin, Fortna and Frierson, eds., The Modern Middle East: A Sourcebook for History (2006), pp. 73–84, 273–83'], primary: ['Nasser, “Egypt’s Liberation” (1953)', 'Ali Shariati, Approaches to the Understanding of Islam (1968)']},
+  27: {date: '2026-12-10', title: 'The Islamic Revolution and American Empire', status: 'posted', qsrc: 'slides',
+    note: 'The syllabus planned a course wrap-up here. This lecture took the syllabus topic for Class 26 and ended with a wrap-up.',
+    questions: ['Continued from Class 26: how did Nasser and Khomeini each use anti-imperial anger, and how did their goals differ?', 'How did American involvement with the region’s revolutionary governments change across the 1990s and early 2000s, especially after the Soviet collapse?', 'What pieces of Iraq’s and Mesopotamia’s past come back in The Iraqi Nights and The Book of Collateral Damage, and why does that matter?'],
+    readings: ['Cleveland and Bunton 2016, ch. 25, “America’s Troubled Moment,” pp. 519–524'], primary: ['Dunya Mikhail, “The Iraqi Nights”', 'Sinan Antoon, The Book of Collateral Damage (excerpts)']}
 };
 
 export const SECTION_META = [
@@ -121,10 +131,10 @@ export const SECTION_META = [
   {n: 9, date: '2026-10-30', activity: 'Visit to the Kelsey Museum', classes: [16, 17]},
   {n: 10, date: '2026-11-06', activity: 'Illustrate or perform a scene from the Shahnameh', classes: [18, 19]},
   {n: 11, date: '2026-11-13', activity: 'Trip to Hatcher Library Special Collections', classes: [20, 21]},
-  {n: 13, date: '2026-12-04', activity: 'To be announced', classes: [24, 25]},
-  {n: 14, date: '2026-12-11', activity: 'Review for the final exam', test: 'final', classes: [26, 27]}
+  {n: 12, date: '2026-12-04', activity: 'Review', test: 'final', extra: 'Canvas calls this Discussion Section 12; the syllabus numbered it 13.', classes: [24, 25]},
+  {n: 13, date: '2026-12-11', activity: 'Thematic review for the final exam', test: 'final', extra: 'Canvas calls this Discussion Section 13; the syllabus numbered it 14.', classes: [26, 27]}
 ];
-export const NO_SECTION_NOTE = 'No section on Fri 11/20 (break). The syllabus lists an optional extra-credit report on the film Lyd (2024).';
+export const NO_SECTION_NOTE = 'No section on Fri 11/20 and no lectures on 11/24 or 11/26 (Thanksgiving week). An optional extra-credit report on the film Lyd (2024) could make up one missed lecture or section.';
 
 export const TESTS = {
   'map-quiz': {key: 'map-quiz', name: 'Map Quiz', date: '2026-09-18', where: 'Discussion Section 3', weight: '5%', classes: [2],
@@ -137,6 +147,7 @@ export const TESTS = {
     format: ['Sections 1 and 2: true / false and multiple choice', 'Section 3: chronology, counted right within 50 years', 'Section 4: short IDs of 3–4 sentences'],
     order: ['tf', 'mc', 'chrono', 'sid'], minutes: 30, src: ['Test 2 study guide'],
     note: 'The study guide does not say how many IDs you write. Practice tests here use 2 of 4, the Test 1 format.'},
-  'final': {key: 'final', name: 'Final Exam', date: '2026-12-17', where: '4:00–6:00 pm, in the lecture room', weight: '20%', classes: [1, 27], pending: true,
-    format: ['Cumulative', 'Format pending: no final study guide has been posted yet'], src: ['Syllabus']}
+  'final': {key: 'final', name: 'Final Exam', date: '2026-12-17', where: '4:00–6:00 pm, UMMA Auditorium', weight: '20%', classes: [1, 27],
+    format: ['True / false: 20 questions (20 pts)', 'Multiple choice: 20 questions (20 pts)', 'Chronology: 10 periods (20 pts)', 'Short IDs: write 4 of 6, 5 pts each (20 pts)', 'Thematic essay: 1 of 2 themes, about 2–3 paragraphs (20 pts)'],
+    order: ['tf', 'mc', 'chrono', 'sid', 'essay'], minutes: 80, src: ['Final exam study guide (finalized Dec 10)', 'Final Exam page on Canvas']}
 };

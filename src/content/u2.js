@@ -938,7 +938,11 @@ export const U2_LESSONS = {
     "p": [
      [
       "🥊",
-      "A culture war over who is noble, mostly Persians versus Arabs."
+      "A culture war among the elite over whose heritage ranks higher, chiefly Arab or Persian, judged by language, lineage and way of life."
+     ],
+     [
+      "⚠️",
+      "Not simply Arabs against non-Arabs: the instructors flagged this as a common Test 2 mistake (Class 24 slides)."
      ],
      [
       "📖",
@@ -1903,9 +1907,6 @@ export const U2_LESSONS = {
     ]
    }
   ]
- },
- "21": {
-  "beats": []
  }
 };
 
@@ -2054,11 +2055,11 @@ export const IDS_U2 = {
   "name": "shu'ubiyya debates",
   "cls": 16,
   "kind": "concept",
-  "intro": "A \"culture war\" in Abbasid Iraq (8th to 9th centuries) over claims to nobility, mostly between Persian and Arab identities. Shu'ubiyya (\"Bigots\") was a pejorative label, not a group that named itself.",
+  "intro": "A \"culture war\" among the elite of Abbasid Iraq (8th to 9th centuries) over the relative prestige of ethnic groups, chiefly Arab and Persian, judged by language, lineage and way of life. Shu'ubiyya (\"Bigots\") was a pejorative label, not a group that named itself.",
   "d1": "The name comes from Qur’an 49:13, where God makes humanity into “peoples” (shu‘ub) and tribes so they can come to know each other.",
   "d2": "Bashshar ibn Burd and Ibn Qutayba, both Arabic writers of Iranian heritage, wrote on opposite sides, and al-Jahiz added his \"Boast of the Dark over the Light.\"",
   "sig": "Shows identity categories (lineage, class, lifestyle, climate, biblical genealogy) were flexible and debated, unlike modern pseudo-scientific race, once Islam no longer meant \"Arab.\"",
-  "hook": "Arabs vs Persians, argued in Arabic.",
+  "hook": "Elites rank Arab and Persian prestige, in Arabic. Not simply Arabs vs non-Arabs.",
   "src": [
    "Class 16 slides",
    "Test 2 study guide"
@@ -2138,7 +2139,7 @@ export const IDS_U2 = {
   "name": "Madrasa",
   "cls": 18,
   "kind": "concept",
-  "intro": "An endowed college for teaching Sunni-Jama'i law, hadith, grammar and philosophy, established by the Seljuk vizier Nizam al-Mulk (d. 1092) in the 11th century.",
+  "intro": "An endowed college for teaching Sunni-Jama'i law, hadith, grammar and philosophy, founded in the 11th century under Nizam al-Mulk, vizier to the Seljuks (d. 1092).",
   "d1": "Some were called nizamiyya after him. Students (ulema) earned teaching diplomas (ijaza).",
   "d2": "Funded by endowments (waqf), which gave them stability and independence, with the Sufi lodge (khanaqah) as its parallel institution.",
   "sig": "Helped make Sunni Islam the majority practice and created a lasting scholarly class, so institutions survived as dynasties came and went.",

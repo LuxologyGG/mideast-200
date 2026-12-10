@@ -4,7 +4,7 @@ import {Divider, PageHead} from '../components/Layout';
 import {Lesson} from '../components/Lesson';
 import {Check} from '../components/Quiz';
 import {IdPractice, SrcTags} from '../components/ShortId';
-import {CANVAS_URL, CLASSES, fmtDate} from '../content';
+import {CANVAS_URL, CLASSES, FINAL_DROPPED, fmtDate} from '../content';
 import {useProgress} from '../lib/store';
 
 const SUBNAV = [['lesson', 'Lesson'], ['terms', 'Key terms'], ['sources', 'Primary sources'], ['ids', 'Short IDs'], ['check', 'Practice check'], ['readings', 'Readings']];
@@ -47,7 +47,7 @@ export default function ClassPage({n, query}) {
     {c.questions && <section className="guiding">
       <h2 className="mini-h">Guiding questions</h2>
       {c.questions.length ? <ul>{c.questions.map(q => <li key={q}>{q}</li>)}</ul> : <p className="muted small">None listed on the syllabus.</p>}
-      <p className="small muted">Paraphrased from the syllabus. The test study guides suggest checking that you can answer these from the slides.</p>
+      <p className="small muted">Paraphrased from the {c.qsrc === 'slides' ? 'class slides' : c.qsrc === 'roadmap' ? 'class roadmap' : 'syllabus'}. The study guides suggest checking that you can answer these, and the Class 26 slides suggest using them to explain a term’s significance.</p>
     </section>}
 
     <div id="lesson" className="anchor">
@@ -84,7 +84,7 @@ export default function ClassPage({n, query}) {
     {c.ids.length > 0 && <section id="ids" className="anchor">
       <Divider/>
       <h2 className="sec-title">Short IDs from this class</h2>
-      <p className="muted small">On the {c.unit === 1 ? 'Test 1' : 'Test 2'} study guide. Write yours, then compare with the model and score it on the rubric.</p>
+      <p className="muted small">{c.unit === 3 ? 'New on the final exam study guide.' : `On the Test ${c.unit} study guide${c.ids.some(k => FINAL_DROPPED.includes(k)) ? ' and, except where marked, the final' : ' and the final'}.`} Write yours, then compare with the model and score it on the rubric.</p>
       <div className="idgrid">{c.ids.map(k => <IdPractice key={k} id={k}/>)}</div>
     </section>}
 
@@ -96,8 +96,8 @@ export default function ClassPage({n, query}) {
 
     <section id="readings" className="anchor">
       <Divider/>
-      <h2 className="sec-title">Readings and sources on the syllabus</h2>
-      <p className="small muted">Citations only. Read them in full on <a href={CANVAS_URL} target="_blank" rel="noreferrer">Canvas</a>; this site does not summarize the readings.</p>
+      <h2 className="sec-title">Readings and sources</h2>
+      <p className="small muted">{c.n >= 21 ? 'As listed on the Canvas page for this class, which updated the syllabus. ' : 'As listed on the syllabus. '}Citations only. Read them in full on <a href={CANVAS_URL} target="_blank" rel="noreferrer">Canvas</a>; this site does not summarize the readings.</p>
       <div className="two-col">
         <div><h3 className="mini-h"><BookMarked size={14}/> Readings</h3>{c.readings.length ? <ul className="cites">{c.readings.map(r => <li key={r}>{r}</li>)}</ul> : <p className="muted small">None listed.</p>}</div>
         <div><h3 className="mini-h">Primary sources</h3>{c.primary.length ? <ul className="cites">{c.primary.map(r => <li key={r}>{r}</li>)}</ul> : <p className="muted small">None listed.</p>}</div>

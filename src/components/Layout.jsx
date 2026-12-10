@@ -79,7 +79,7 @@ export function Footer() {
   </footer>;
 }
 
-const TYPE_ORDER = ['Class', 'Short ID', 'Term', 'Lesson', 'Source', 'Reading', 'Period', 'Place', 'Map', 'Section', 'Test'];
+const TYPE_ORDER = ['Class', 'Short ID', 'Term', 'Lesson', 'Source', 'Reading', 'Period', 'Place', 'Map', 'Section', 'Test', 'Essay theme'];
 export function SearchResults({q, onPick, limit = 30}) {
   const res = search(q, limit);
   if (!q.trim()) return null;

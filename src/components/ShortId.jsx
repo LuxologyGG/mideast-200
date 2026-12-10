@@ -1,7 +1,7 @@
 import React, {useState} from 'react';
 import {motion} from 'motion/react';
 import {Check, ChevronDown, Eye, PenLine, RotateCcw} from 'lucide-react';
-import {IDS} from '../content';
+import {FINAL_DROPPED, FINAL_NEW_SET, IDS} from '../content';
 import {scoreId, useProgress} from '../lib/store';
 
 export const RUBRIC = [
@@ -51,6 +51,8 @@ export function IdPractice({id, onScored, compact = false}) {
       <h3>{t.name}</h3>
       <span className="chip">{t.kind === 'concept' ? 'Concept' : 'Artifact / event'}</span>
       <a className="chip link" href={`#/class/${t.cls}?id=${id}`}>Class {t.cls}</a>
+      {FINAL_NEW_SET.has(id) && <span className="chip new">New on the final</span>}
+      {FINAL_DROPPED.includes(id) && <span className="chip muted-chip">Not on the final</span>}
       {best !== undefined && <span className={`chip score s${best}`}>Best {best}/5</span>}
     </header>
     {!compact && <p className="muted small">Write 3–4 sentences: {t.kind === 'concept' ? 'define it' : 'say when and where'}, give two details, then say why it matters for the class.</p>}

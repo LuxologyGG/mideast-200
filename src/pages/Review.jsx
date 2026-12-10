@@ -2,7 +2,7 @@ import React, {useMemo, useState} from 'react';
 import {Trash2} from 'lucide-react';
 import {PageHead} from '../components/Layout';
 import {Drill} from '../components/Quiz';
-import {CHRONO_U1, CHRONO_U2, IDS, QUESTIONS, QUIZ, fmtSpan, qById} from '../content';
+import {CHRONO_FINAL, CHRONO_U1, CHRONO_U2, IDS, QUESTIONS, QUIZ, fmtSpan, qById} from '../content';
 import {resetProgress, useProgress} from '../lib/store';
 
 export default function Review() {
@@ -11,7 +11,7 @@ export default function Review() {
   const [confirm, setConfirm] = useState(false);
   const missedQ = useMemo(() => QUESTIONS.filter(q => prog.q[q.id] && prog.q[q.id].last === false), [prog.q]);
   const lowIds = Object.entries(prog.ids).filter(([k, v]) => IDS[k] && v.score < 4).map(([k, v]) => ({k, ...v}));
-  const periods = [...CHRONO_U1, ...CHRONO_U2];
+  const periods = [...CHRONO_FINAL, ...CHRONO_U1, ...CHRONO_U2];
   const missedChrono = periods.filter(p => prog.chrono[p.id] && prog.chrono[p.id].last === false);
   const missedMap = QUIZ.filter(q => prog.map[q.id] && prog.map[q.id].last === false);
   const pool = useMemo(() => missedQ.map(q => qById[q.id]), [run]); // eslint-disable-line react-hooks/exhaustive-deps

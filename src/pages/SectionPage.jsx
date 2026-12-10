@@ -18,15 +18,15 @@ const LINKS = {
   8: [['#/class/15?id=coins', 'Umayyad coin reform short ID']],
   9: [['#/class/16', 'Class 16'], ['#/class/17', 'Class 17']],
   10: [['#/class/18?id=shahnameh', 'Shahnameh short ID']],
-  11: [['#/class/21', 'Class 21 (pending)']],
-  13: [],
-  14: [['#/test/final', 'Final Exam page']]
+  11: [['#/class/21', 'Class 21: the Ottomans'], ['#/test/unit-2', 'Practice Unit Test 2']],
+  12: [['#/test/final', 'Practice final exam'], ['#/test/final?tab=ids', 'All 66 final exam IDs'], ['#/test/final?tab=chrono', 'Final chronology drill']],
+  13: [['#/test/final?tab=essay', 'Thematic essay practice'], ['#/test/final?tab=terms', 'Terms by class, with connections'], ['#/flashcards?deck=final', 'Final exam flashcards']]
 };
 // Section 6 handout: the four sample IDs it asked students to grade.
 const S6_IDS = ['catal', 'cylinder', 'uruk_vase', 'bible', 'galatians'];
 
 export default function SectionPage({n}) {
-  const s = sectionByNum[Number(n)];
+  const s = sectionByNum[Number(n) === 14 ? 13 : Number(n)]; // the syllabus numbered the last section 14
   const prog = useProgress();
   if (!s) return <PageHead title="Section not found" sub={<a href="#/">Back to the course map</a>}/>;
   const i = SECTIONS.indexOf(s), prev = SECTIONS[i - 1], next = SECTIONS[i + 1];

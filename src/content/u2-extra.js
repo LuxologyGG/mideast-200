@@ -44,7 +44,7 @@ export const U2_EXTRA = {
     summary: 'The Umayyads (661–750) turned the Believers’ movement into an empire with a distinct Islamic identity, branded through all-Arabic coins and the Dome of the Rock, while garrison towns helped create a shared sense of “Arabness.”',
     terms: [
       {t: 'First Civil War', d: '656–661. A fight over who would lead the Umma, between Ali and an alliance of Meccan elites, among them A’isha, Talha, Zubayr and Mu’awiya.', src: 'roadmap'},
-      {t: 'Umayyad Caliphate', d: '661–750. Empire consolidated by Mu’awiya after Ali’s assassination, ruled from Damascus.', src: 'roadmap'},
+      {t: 'Umayyad Caliphate', d: '661–750. Mu’awiya pulled the empire together after Ali was assassinated and ruled it from Damascus.', src: 'roadmap'},
       {t: 'Caliph', ar: 'خليفة الله', tr: 'khalīfat allāh', d: 'From the Umayyad title “God’s deputy,” used to claim the right to lead the whole community.', src: 'roadmap'},
       {t: 'Garrison towns', ar: 'أمصار', tr: 'amṣār', d: 'Army settlements founded next to major cities, where tribes kept apart from locals but mixed with each other, building a shared “Arabness.”', src: 'roadmap'},
       {t: 'Abd al-Malik', d: 'Umayyad caliph (r. 685–705) behind coin reform, Arabic administration, hadith collection, the soldiers’ register (diwan) and the Dome of the Rock.', src: 'roadmap'},
@@ -84,7 +84,7 @@ export const U2_EXTRA = {
       {t: 'Ghulat', ar: 'غلاة', tr: 'ghulāt', d: 'A Shi‘i current that opponents called “extremists,” which brought in ideas such as coming back to life and the imam being divine.', src: 'roadmap'},
       {t: 'Zaydis', ar: 'زيدية', tr: 'zaydiyya', d: 'Shi‘i group holding that any member of the Prophet’s family who strives for justice can lead.', src: 'roadmap'},
       {t: 'Isma‘ilis and Imamis', ar: 'إسماعيلية / إمامية', tr: 'ismāʿīliyya / imāmiyya', d: 'Seveners and Twelvers: the two main branches following different heirs of the 6th imam, Ja‘far al-Sadiq (d. 765).', src: 'roadmap'},
-      {t: 'Druze', d: 'Group that broke off from the Isma‘ilis in the 11th century.', src: 'roadmap'},
+      {t: 'Druze', d: 'A community that split from the Isma‘ilis during the 1000s.', src: 'roadmap'},
       {t: 'Imam', ar: 'إمام', tr: 'imām', d: 'In Shi‘i thought, the community’s leader, with unique spiritual knowledge and political legitimacy.', src: 'roadmap'},
       {t: 'Mahdi', ar: 'مهدي', tr: 'mahdī', d: 'The “rightly guided one,” a figure like the Messiah, expected to set the world right by ending injustice.', src: 'roadmap'},
       {t: 'Da‘wa', ar: 'دعوة', tr: 'daʿwa', d: 'The “mission”: sending missionaries to recruit followers.', src: 'roadmap'},
@@ -149,16 +149,6 @@ export const U2_EXTRA = {
     sources: [
       {name: 'Safavid paintings in albums, palace walls and coffeehouses', when: '16th–17th centuries', where: 'Isfahan and other Safavid cities', note: 'Images of beauty, friendship and urban life.'},
       {name: 'Ashiq, “Guide for Strolling in Isfahan” (tr. Emami) [optional]', when: 'About 1650', where: 'Isfahan', note: 'A poet’s tour of the capital for friends back home.'}
-    ]
-  },
-  21: {
-    src: [],
-    summary: 'How the Ottomans presented themselves as universal rulers to rivals and to their own elites. Lecture slides are not in the course files yet, so this page lists only the syllabus material.',
-    terms: [],
-    sources: [
-      {name: 'Engraving of Süleyman I in a four-tiered ceremonial helmet-crown, by Agostino Veneziano', note: 'Listed as a primary source on the syllabus.'},
-      {name: 'Süleyman to Francis I (letter)', note: 'Posted to the course sources folder with an image of the crown.'},
-      {name: 'Video: Emine Fetvacı, “Ottoman Illustrated Histories,” Khamseen (2020)', note: 'Assigned viewing on the syllabus.'}
     ]
   }
 };

@@ -22,7 +22,7 @@ export const U1A = {
         visual: {type: 'compare', left: {h: 'What a map can be built on', items: ['Language', 'Religion', 'Geopolitics', 'Shared history']}, right: {h: 'What each choice hides', items: ['North Africa (1948)', 'Non-Arabic speakers', 'Ethiopia (2004)', 'Local self-definitions']}}},
       {h: 'What Middle East Studies does', p: [
         ['🔗', 'It maps the relationships that make up what we call the “Middle East” and tracks how they change.'],
-        ['🪞', 'The “Middle East” is always defined relative to somewhere else, usually Europe or “the West.”'],
+        ['🪞', 'The “Middle East” only makes sense measured from somewhere else, usually Europe or “the West.”'],
         ['⚖️', 'Every definition is contingent: it depends on time, purpose and the person defining it.']]},
       {h: 'A heuristic definition', p: [
         ['🧰', 'A heuristic is a tool for learning and problem solving by trial and error.'],
