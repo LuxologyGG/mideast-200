@@ -1,6 +1,6 @@
 # MIDEAST 200 final study space (Fall 2026)
 
-**Live site:** https://luxologygg.github.io/mideast-200/
+**Live site:** https://mideast-200.vercel.app/
 
 An unofficial, self-paced study aid for the MIDEAST 200 final (University of Michigan, Fall 2026). It is not reviewed by the instructors and is not a substitute for the readings, lectures or discussion sections. Course files and readings are on Canvas.
 
@@ -31,4 +31,4 @@ npm run build
 node scripts/build-basemap.mjs   # regenerate src/generated/geo.js from Natural Earth
 ```
 
-Content lives in `src/content/` (one module per unit, `late.js` for Classes 21–27, `final.js` for the final, `plan.js` for the seven-day plan, plus `schedule.js`, `chronology.js` and `places.js`). Design tokens are in `TOKENS.md`, component sources in `COMPONENTS.md`. Pushing to `main` builds and deploys with GitHub Actions.
+Content lives in `src/content/` (one module per unit, `late.js` for Classes 21–27, `final.js` for the final, `plan.js` for the seven-day plan, plus `schedule.js`, `chronology.js` and `places.js`). Design tokens are in `TOKENS.md`, component sources in `COMPONENTS.md`. Pushing to `main` builds and deploys on Vercel (`vercel.json` runs the data check before the build). The GitHub Pages workflow still runs on push but stays blocked while the account's Actions billing is on hold.
