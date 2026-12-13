@@ -118,15 +118,11 @@ for (const c of CLASS_LIST) {
   for (const s of c.lesson?.sources || []) SEARCH.push({type: 'Source', title: s.name, text: [s.when, s.where, s.note].join(' '), href: `#/class/${c.n}`, cls: c.n});
   for (const r of [...c.readings, ...c.primary]) SEARCH.push({type: 'Reading', title: r, text: '', href: `#/class/${c.n}`, cls: c.n});
 }
-for (const g of GLOSSARY) SEARCH.push({type: 'Term', title: g.t, text: [g.tr, g.ar, ...g.defs.map(d => d.d)].join(' '), href: `#/glossary?q=${encodeURIComponent(g.t)}`, cls: g.defs[0].cls});
-for (const i of Object.values(IDS)) SEARCH.push({type: 'Short ID', title: i.name, text: [i.alt, i.intro, i.d1, i.d2, i.sig, onFinal(i.key) ? 'final exam' : ''].join(' '), href: `#/class/${i.cls}?id=${i.key}`, cls: i.cls});
-for (const t of THEMES) SEARCH.push({type: 'Essay theme', title: t.name, text: `${t.angle} final exam essay`, href: `#/test/final?tab=essay&theme=${t.key}`});
-for (const s of SECTIONS) SEARCH.push({type: 'Section', title: `Section ${s.n}: ${s.activity}`, text: s.extra || '', href: `#/section/${s.n}`});
-for (const t of Object.values(TESTS)) SEARCH.push({type: 'Test', title: t.name, text: t.format.join(' '), href: `#/test/${t.key}`});
-const finalNames = new Set(CHRONO_FINAL.map(p => norm(p.name).replace(/^the /, '').replace(/\s*\(.*\)$/, '')));
-for (const p of [...CHRONO_FINAL, ...[...CHRONO_U1, ...CHRONO_U2].filter(p => !finalNames.has(norm(p.name).replace(/\s*\(.*\)$/, '')))]) SEARCH.push({type: 'Period', title: p.name, text: `${fmtSpan(p)} ${p.hook}`, href: '#/chronology', cls: p.cls});
-for (const q of QUIZ) SEARCH.push({type: 'Map', title: q.name, text: 'map quiz location', href: '#/test/map-quiz'});
-for (const p of Object.keys(PLACE_CLASSES)) SEARCH.push({type: 'Place', title: p, text: `Pinned in class ${PLACE_CLASSES[p].join(', ')}`, href: `#/map?place=${encodeURIComponent(p)}`});
+for (const g of GLOSSARY) if (!g.id) SEARCH.push({type: 'Term', title: g.t, text: [g.tr, g.ar, ...g.defs.map(d => d.d)].join(' '), href: `#/class/${g.defs[0].cls}`, cls: g.defs[0].cls});
+for (const i of Object.values(IDS)) if (onFinal(i.key)) SEARCH.push({type: 'Short ID', title: i.name, text: [i.alt, i.intro, i.d1, i.d2, i.sig, 'final exam'].join(' '), href: `#/ids?k=${i.key}`, cls: i.cls});
+for (const t of THEMES) SEARCH.push({type: 'Essay theme', title: t.name, text: `${t.angle} final exam essay`, href: `#/essay?theme=${t.key}`});
+for (const p of CHRONO_FINAL) SEARCH.push({type: 'Period', title: p.name, text: `${fmtSpan(p)} ${p.hook}`, href: `#/timeline?p=${p.id}`, cls: p.cls});
+for (const p of Object.keys(PLACE_CLASSES)) SEARCH.push({type: 'Place', title: p, text: `Pinned in class ${PLACE_CLASSES[p].join(', ')}`, href: `#/class/${PLACE_CLASSES[p][0]}`, cls: PLACE_CLASSES[p][0]});
 const IDX = SEARCH.map(e => ({e, title: norm(e.title), text: norm(e.text)}));
 export function search(q, limit = 40) {
   const words = norm(q).split(/\s+/).filter(w => w.length > 1);

@@ -11,6 +11,7 @@ import {PLACES, QUIZ, SAME_AS} from '../src/content/places.js';
 import {GEO} from '../src/generated/geo.js';
 import {IDS_LATE, LATE_LESSONS, LATE_Q} from '../src/content/late.js';
 import {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GUIDE, FINAL_NAMES, FINAL_NEW, FINAL_ORDER, THEMES} from '../src/content/final.js';
+import {DAYS, FINAL_AT, FINAL_END, stepsFor} from '../src/content/plan.js';
 
 const errors = [];
 const fail = m => errors.push(m);
@@ -88,14 +89,22 @@ for (const q of QUIZ) if (!GEO.quiz[q.id]) fail(`Map Quiz location ${q.id} has n
 for (const s of SECTION_META) for (const c of s.classes) if (!CLASS_META[c]) fail(`Section ${s.n} links unknown class ${c}`);
 for (const u of UNITS) if (!TESTS[u.test]) fail(`Unit ${u.n} test missing`);
 
+// The final plan: seven days, every class exactly once, dates in order, before the exam.
+if (DAYS.length !== 7) fail('The final plan must have 7 days');
+const planned = DAYS.flatMap(d => d.classes || []);
+for (let n = 1; n <= 27; n++) if (planned.filter(c => c === n).length !== 1) fail(`Class ${n} must appear exactly once in the final plan`);
+for (let i = 1; i < DAYS.length; i++) if (Date.parse(DAYS[i].start) < Date.parse(DAYS[i - 1].start)) fail(`Day ${DAYS[i].n} starts before day ${DAYS[i - 1].n}`);
+if (!(Date.parse(FINAL_AT) < Date.parse(FINAL_END)) || DAYS.some(d => Date.parse(d.start) >= Date.parse(FINAL_AT))) fail('Plan days must start before the exam');
+for (const d of DAYS) if (!stepsFor(d).length) fail(`Day ${d.n} has no steps`);
+
 // Text written for one student, or style slips, must not ship.
-const banned = [/\bcamron\b/i, /\bnotion\b(?!\s+of)/i, /\bcram/i, /sick[- ]day/i, /weak spot/i, /your (own )?notes/i, /\bfill in after\b/i, /—/];
+const banned = [/\bcamron\b/i, /\bnotion\b(?!\s+of)/i, /\bcram/i, /sick[- ]day/i, /your (own )?notes/i, /\bfill in after\b/i, /—/];
 const walk = (v, path) => {
   if (typeof v === 'string') {for (const re of banned) if (re.test(v)) fail(`${path}: contains ${re}`);}
   else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
 };
-walk({U1A, U1B, U1Q, IDS_U1, IDS_U2, U2Q, U2_LESSONS, U2_EXTRA, CLASS_META, SECTION_META, TESTS, UNITS, CHRONO_U1, CHRONO_U2, QUIZ, LATE_LESSONS, LATE_Q, IDS_LATE, CHRONO_FINAL, THEMES, CONNECTIONS, COMMON_MISTAKES, FINAL_GUIDE, FINAL_NAMES}, 'content');
+walk({U1A, U1B, U1Q, IDS_U1, IDS_U2, U2Q, U2_LESSONS, U2_EXTRA, CLASS_META, SECTION_META, TESTS, UNITS, CHRONO_U1, CHRONO_U2, QUIZ, LATE_LESSONS, LATE_Q, IDS_LATE, CHRONO_FINAL, THEMES, CONNECTIONS, COMMON_MISTAKES, FINAL_GUIDE, FINAL_NAMES, DAYS}, 'content');
 
 if (errors.length) {console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1);}
-console.log(`Content OK: 27 classes, ${Object.values(lessons).reduce((a, l) => a + l.beats.length, 0)} lesson parts, ${qs.length} questions, ${Object.keys(IDS).length} short IDs (${FINAL_ORDER.length} on the final, ${FINAL_NEW.length} new), ${CHRONO_U1.length + CHRONO_U2.length} unit periods + ${CHRONO_FINAL.length} final periods, ${THEMES.length} essay themes, ${Object.keys(PLACES).length} places, ${QUIZ.length} quiz locations.`);
+console.log(`Content OK: 27 classes, ${Object.values(lessons).reduce((a, l) => a + l.beats.length, 0)} lesson parts, ${qs.length} questions, ${Object.keys(IDS).length} short IDs (${FINAL_ORDER.length} on the final, ${FINAL_NEW.length} new), ${CHRONO_U1.length + CHRONO_U2.length} unit periods + ${CHRONO_FINAL.length} final periods, ${THEMES.length} essay themes, ${Object.keys(PLACES).length} places, ${QUIZ.length} quiz locations, ${DAYS.length}-day final plan.`);

@@ -10,6 +10,7 @@
     "check:data": "node scripts/check-data.mjs"
   },
   "dependencies": {
+    "canvas-confetti": "^1.9.3",
     "lucide-react": "^0.468.0",
     "motion": "^12.0.0",
     "react": "^19.0.0",

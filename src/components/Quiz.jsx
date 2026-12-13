@@ -1,112 +1,147 @@
-import React, {useEffect, useMemo, useState} from 'react';
-import {motion} from 'motion/react';
-import {ArrowRight, RotateCcw, Sparkles} from 'lucide-react';
+// Questions: one at a time, keys 1–4 to answer, Enter to move on. Misses come back.
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import {AnimatePresence, motion} from 'motion/react';
+import {ArrowRight, Flame, RotateCcw, Sparkles} from 'lucide-react';
 import {qById} from '../content';
-import {markQuestion, passCheck, shuffle} from '../lib/store';
+import {getProgress, isWeak, markQuestion, shuffle} from '../lib/store';
+import {POP, burst, pane, useKeys} from './Fx';
 
 export const isRight = (q, a) => a !== undefined && a !== null && a === q.answer;
-export const optionsOf = q => q.type === 'tf' ? [true, false] : q.options.map((_, i) => i);
-export const optLabel = (q, v) => q.type === 'tf' ? (v ? 'True' : 'False') : q.options[v];
+export const answerText = q => q.type === 'tf' ? (q.answer ? 'True' : 'False') : q.options[q.answer];
 
-// Number keys pick an option, Enter moves on. Ignored while typing in a field.
-export function useAnswerKeys(q, answered, pick, next) {
-  useEffect(() => {
-    const h = e => {
-      if (!q || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (!answered) {
-        const n = Number(e.key);
-        if (n >= 1 && n <= optionsOf(q).length) pick(optionsOf(q)[n - 1]);
-      } else if (e.key === 'Enter' && next) {e.preventDefault(); next();}
-    };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  });
+// Up to two hard questions, the rest easier ones, in random order.
+export function pickSet(pool, n = 5) {
+  const hard = shuffle(pool.filter(q => q.hard)).slice(0, Math.min(2, Math.max(0, n - 3)));
+  const easy = shuffle(pool.filter(q => !q.hard && !hard.includes(q))).slice(0, n - hard.length);
+  let set = [...hard, ...easy];
+  if (set.length < n) set = [...set, ...shuffle(pool.filter(q => !set.includes(q))).slice(0, n - set.length)];
+  return shuffle(set).map(q => q.id);
 }
 
-export function Question({q, picked, onPick, reveal = true, num}) {
+export function Question({q, picked, onPick, lockReveal = false, n}) {
   const answered = picked !== null && picked !== undefined;
-  const show = answered && reveal;
-  return <div className="question">
+  const reveal = answered && !lockReveal;
+  const opts = q.type === 'tf' ? [true, false] : q.options.map((_, i) => i);
+  const label = v => q.type === 'tf' ? (v ? 'True' : 'False') : q.options[v];
+  return <article className="q panel">
     <div className="q-tags">
-      {num !== undefined && <span className="chip">{num}</span>}
+      {n !== undefined && <span className="chip">{n}</span>}
       <span className="chip">{q.type === 'tf' ? 'True / false' : 'Multiple choice'}</span>
       <a className="chip link" href={`#/class/${q.cls}`}>Class {q.cls}</a>
-      {q.hard && <span className="chip hard">Harder</span>}
+      {q.hard && <span className="chip hard"><Flame size={11}/> Hard</span>}
     </div>
     <h3>{q.prompt}</h3>
-    <div className={`opts ${q.type}`}>
-      {optionsOf(q).map((v, i) => {
-        const state = show ? (v === q.answer ? 'right' : v === picked ? 'wrong' : 'fade') : v === picked ? 'picked' : '';
-        return <button key={String(v)} className={`opt ${state}`} onClick={() => onPick(v)} disabled={show} aria-pressed={v === picked}>
-          <kbd>{i + 1}</kbd><span>{optLabel(q, v)}</span>
-        </button>;
-      })}
-    </div>
-  </div>;
+    <div className={`opts ${q.type}`}>{opts.map((v, i) => {
+      const st = reveal ? (v === q.answer ? 'right' : v === picked ? 'wrong' : 'fade') : v === picked ? 'picked' : '';
+      return <button key={String(v)} className={`opt ${st}`} onClick={() => onPick(v)} disabled={reveal} aria-pressed={v === picked}>
+        <kbd>{i + 1}</kbd><span>{label(v)}</span>
+      </button>;
+    })}</div>
+  </article>;
 }
 
-// Class practice check: 3 easier + 2 harder questions. A miss goes to the back of the line until it is answered right.
-export function Check({cls, pool, onPassed}) {
-  const fresh = () => {
-    const easy = shuffle(pool.filter(q => !q.hard)), hard = shuffle(pool.filter(q => q.hard));
-    let set = [...easy.slice(0, 3), ...hard.slice(0, 2)];
-    if (set.length < 5) set = [...set, ...shuffle(pool.filter(q => !set.includes(q))).slice(0, 5 - set.length)];
-    const ids = shuffle(set).map(q => q.id);
-    return {set: ids, queue: ids, cleared: [], picked: null, tries: 0, misses: 0};
-  };
-  const [s, setS] = useState(fresh);
-  const q = s.queue.length ? qById[s.queue[0]] : null;
-  const answered = s.picked !== null;
-  const ok = answered && q && isRight(q, s.picked);
-  const pick = v => {if (answered || !q) return; const right = v === q.answer; markQuestion(q.id, right); setS({...s, picked: v, tries: s.tries + 1, misses: s.misses + (right ? 0 : 1)});};
-  const next = () => {
-    const [head, ...rest] = s.queue;
-    const queue = ok ? rest : [...rest, head];
-    const n = {...s, queue, cleared: ok ? [...s.cleared, head] : s.cleared, picked: null};
-    setS(n);
-    if (!queue.length) {passCheck(cls, n.tries); onPassed?.();}
-  };
-  useAnswerKeys(q, answered, pick, next);
-  if (!pool.length) return null;
-  if (!q) return <motion.div className="check done" initial={{opacity: 0, scale: .98}} animate={{opacity: 1, scale: 1}}>
-    <Sparkles size={22}/>
-    <div><h3>All five right.</h3><p className="muted">{s.tries} answers, {s.misses} missed along the way. Missed questions also show up on the Review page.</p></div>
-    <button className="btn ghost" onClick={() => setS(fresh())}><RotateCcw size={14}/> New set of five</button>
+function keyPick(e, q, pick) {
+  const k = Number(e.key);
+  if (!k) return false;
+  if (q.type === 'tf' && (k === 1 || k === 2)) {pick(k === 1); return true;}
+  if (q.type === 'mc' && k <= q.options.length) {pick(k - 1); return true;}
+  return false;
+}
+
+function Feedback({ok, q, missLine, onNext, label = 'Next question'}) {
+  const ref = useRef(null);
+  useEffect(() => {ref.current?.focus({preventScroll: true});}, []);
+  const ans = answerText(q);
+  const why = q.why?.startsWith(ans) ? q.why : `Answer: ${ans}. ${q.why || ''}`;
+  return <motion.div className={`feedback ${ok ? 'ok' : 'no'}`} initial={{opacity: 0, y: 6}} animate={{opacity: 1, y: 0}}>
+    <div><b>{ok ? 'Right.' : missLine}</b> <span>{ok ? q.why : why}</span></div>
+    <button ref={ref} className="btn primary" onClick={onNext}>{label} <ArrowRight size={15}/></button>
   </motion.div>;
-  return <div className="check">
-    <div className="check-top">
-      <p className="eyebrow">Practice check · 5 questions · misses come back until right</p>
-      <div className="five" aria-label={`${s.cleared.length} of ${s.set.length} cleared`}>
-        {s.set.map(id => <motion.i key={id} className={`${qById[id].hard ? 'h' : ''} ${s.cleared.includes(id) ? 'on' : ''} ${id === q.id ? 'cur' : ''}`} animate={s.cleared.includes(id) ? {scale: [1, 1.3, 1]} : {}}/>)}
-      </div>
+}
+
+// A fixed set where every miss returns at the end until all are right.
+export function CheckSet({pool, size = 5, title, state, save, onDone, onReview, doneLine}) {
+  const fresh = () => {const set = pickSet(pool, size); return {set, queue: [...set], cleared: [], picked: null, total: 0, wrong: 0};};
+  const s = state?.set?.length ? state : null;
+  useEffect(() => {if (!s && pool.length) save(fresh());}); // eslint-disable-line react-hooks/exhaustive-deps
+  const q = s && s.queue.length ? qById[s.queue[0]] : null;
+  const answered = !!s && s.picked !== null && s.picked !== undefined;
+  const ok = answered && q && isRight(q, s.picked);
+  const done = !!s && !s.queue.length;
+  const winRef = useRef(null);
+  useEffect(() => {if (done && winRef.current) burst(winRef.current);}, [done]);
+  function pick(v) {if (answered || !q) return; const right = v === q.answer; markQuestion(q.id, right); save({...s, picked: v, total: s.total + 1, wrong: s.wrong + (right ? 0 : 1)});}
+  function advance() {const [head, ...rest] = s.queue; const right = isRight(q, s.picked); save({...s, queue: right ? rest : [...rest, head], cleared: right ? [...s.cleared, head] : s.cleared, picked: null});}
+  useKeys(e => {if (!q) return; if (!answered) {if (keyPick(e, q, pick)) e.preventDefault();} else if (e.key === 'Enter' || e.key === 'ArrowRight') {e.preventDefault(); advance();}}, [q, answered, s]);
+  if (!pool.length) return <article className="panel card"><h2>No questions for this class yet.</h2><button className="btn primary" onClick={onDone}>Next <ArrowRight size={15}/></button></article>;
+  if (!s) return null;
+  if (done) return <motion.article className="panel card win" ref={winRef} {...pane}>
+    <motion.span className="win-ic" initial={{scale: 0, rotate: -30}} animate={{scale: 1, rotate: 0}} transition={POP}><Sparkles size={22}/></motion.span>
+    <h2>Locked in.</h2>
+    <p className="muted">{doneLine || `All ${s.set.length} right`} ({s.total} tries, {s.wrong} missed). Misses come back in the retest and on weak-spots day.</p>
+    <div className="row wrap">
+      <button className="btn primary" onClick={onDone} autoFocus>Next <ArrowRight size={15}/></button>
+      <button className="btn ghost" onClick={() => save(fresh())}><RotateCcw size={14}/> New set</button>
+      {onReview && <button className="btn ghost" onClick={onReview}>Reread the lesson</button>}
     </div>
-    <Question q={q} picked={s.picked} onPick={pick}/>
-    {answered && <motion.div className={`feedback ${ok ? 'ok' : 'no'}`} initial={{opacity: 0, y: 6}} animate={{opacity: 1, y: 0}}>
-      <p><b>{ok ? 'Right.' : 'Not quite. This one comes back at the end.'}</b> {q.why}</p>
-      <button className="btn primary" onClick={next}>Next <ArrowRight size={15}/></button>
-    </motion.div>}
+  </motion.article>;
+  return <div className="drill">
+    <div className="drill-top">
+      <p className="eyebrow">{title}</p>
+      <div className="dots" aria-label={`${s.cleared.length} of ${s.set.length} right`}>{s.set.map(id => <motion.i key={id}
+        className={`${qById[id]?.hard ? 'h' : ''} ${s.cleared.includes(id) ? 'on' : ''} ${id === q?.id ? 'cur' : ''}`}
+        animate={s.cleared.includes(id) ? {scale: [1, 1.4, 1]} : {scale: 1}} transition={{duration: .35}}/>)}</div>
+    </div>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div key={`${q.id}-${s.total}`} {...pane}>
+        <Question q={q} picked={s.picked} onPick={pick}/>
+        {answered && <Feedback ok={ok} q={q} missLine="Not quite. This one comes back at the end." onNext={advance}/>}
+      </motion.div>
+    </AnimatePresence>
   </div>;
 }
 
-// Question drill over any pool (used on the Review page and for unit drills).
-export function Drill({pool, title, onEnd}) {
-  const order = useMemo(() => shuffle(pool.map(q => q.id)), [pool]);
-  const [i, setI] = useState(0);
+// Drill a list until each item is right twice in a row (tracked across visits).
+export function StreakDrill({ids, title, onDone, emptyTitle = 'Nothing missed right now.', emptyLine}) {
+  const [queue, setQueue] = useState(() => shuffle(ids));
   const [picked, setPicked] = useState(null);
-  const [right, setRight] = useState(0);
-  const q = qById[order[i]];
+  const [n, setN] = useState(0);
+  const q = queue.length ? qById[queue[0]] : null;
   const answered = picked !== null;
-  const pick = v => {if (answered) return; setPicked(v); const ok = v === q.answer; markQuestion(q.id, ok); if (ok) setRight(r => r + 1);};
-  const next = () => {setPicked(null); setI(n => n + 1);};
-  useAnswerKeys(q, answered, pick, next);
-  if (!order.length) return <p className="muted">Nothing here yet.</p>;
-  if (i >= order.length) return <div className="check done"><Sparkles size={22}/><div><h3>{right} of {order.length} right.</h3></div><button className="btn ghost" onClick={() => {setI(0); setRight(0); onEnd?.();}}><RotateCcw size={14}/> Again</button></div>;
-  return <div className="check">
-    <div className="check-top"><p className="eyebrow">{title} · {i + 1} of {order.length}</p><span className="muted small">{right} right so far</span></div>
-    <Question q={q} picked={picked} onPick={pick}/>
-    {answered && <motion.div className={`feedback ${picked === q.answer ? 'ok' : 'no'}`} initial={{opacity: 0, y: 6}} animate={{opacity: 1, y: 0}}>
-      <p><b>{picked === q.answer ? 'Right.' : 'Not quite.'}</b> {q.why}</p>
-      <button className="btn primary" onClick={next}>Next <ArrowRight size={15}/></button>
-    </motion.div>}
+  const winRef = useRef(null);
+  const empty = !queue.length;
+  useEffect(() => {if (empty && ids.length && winRef.current) burst(winRef.current);}, [empty, ids.length]);
+  function pick(v) {if (answered || !q) return; setPicked(v); markQuestion(q.id, v === q.answer); setN(x => x + 1);}
+  function advance() {
+    const rec = getProgress().q[q.id];
+    setQueue(list => {const [h, ...rest] = list; return isWeak(rec) ? [...rest, h] : rest;});
+    setPicked(null);
+  }
+  useKeys(e => {if (!q) return; if (!answered) {if (keyPick(e, q, pick)) e.preventDefault();} else if (e.key === 'Enter' || e.key === 'ArrowRight') {e.preventDefault(); advance();}}, [q, answered]);
+  if (empty) return <motion.article className="panel card win" ref={winRef} {...pane}>
+    <span className="win-ic"><Sparkles size={22}/></span>
+    <h2>{ids.length ? 'All cleared.' : emptyTitle}</h2>
+    <p className="muted">{ids.length ? `Every miss has now been answered right twice in a row. ${n} answers.` : emptyLine}</p>
+    {onDone && <button className="btn primary" onClick={onDone}>Next <ArrowRight size={15}/></button>}
+  </motion.article>;
+  const ok = answered && isRight(q, picked);
+  return <div className="drill">
+    <div className="drill-top"><p className="eyebrow">{title} · {queue.length} left</p><span className="muted small">Right twice in a row clears it. A miss sends it to the back.</span></div>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div key={`${q.id}-${n}`} {...pane}>
+        <Question q={q} picked={picked} onPick={pick}/>
+        {answered && <Feedback ok={ok} q={q} missLine="Missed. It stays in the drill." onNext={advance}/>}
+      </motion.div>
+    </AnimatePresence>
   </div>;
+}
+
+// Weak question ids from a set of classes (all classes when none given).
+export function weakIds(classes) {
+  const p = getProgress().q;
+  return Object.keys(p).filter(id => qById[id] && isWeak(p[id]) && (!classes || classes.includes(qById[id].cls)));
+}
+
+export function useWeakCount() {
+  return useMemo(() => weakIds().length, []);
 }
