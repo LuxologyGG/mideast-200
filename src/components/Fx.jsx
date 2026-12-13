@@ -13,7 +13,9 @@ export const SOFT = {type: 'spring', stiffness: 260, damping: 24};
 export const pane = {initial: {opacity: 0, y: 12}, animate: {opacity: 1, y: 0}, exit: {opacity: 0, y: -8}, transition: {duration: T.base, ease: EASE}};
 
 const calm = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-const LIME = ['#d8fa75', '#eaffb0', '#ffffff', '#8fe3a6'];
+// Iznik tile colors: turquoise, saffron, cobalt, coral, slip white.
+const IZNIK = ['#3fd0bf', '#f3c057', '#7fa3ff', '#ff7b5f', '#f3eee4'];
+const SHAPES = ['square', 'circle'];
 
 export function burst(el) {
   if (calm()) return;
@@ -22,15 +24,15 @@ export function burst(el) {
     const r = el.getBoundingClientRect();
     origin = {x: (r.left + r.width / 2) / window.innerWidth, y: (r.top + r.height / 2) / window.innerHeight};
   }
-  confetti({particleCount: 36, spread: 62, startVelocity: 28, gravity: 0.9, scalar: 0.8, ticks: 140, origin, colors: LIME, disableForReducedMotion: true});
+  confetti({particleCount: 36, spread: 62, startVelocity: 28, gravity: 0.9, scalar: 0.8, ticks: 140, origin, colors: IZNIK, shapes: SHAPES, disableForReducedMotion: true});
 }
 
 export function celebrate() {
   if (calm()) return;
   const end = Date.now() + 900;
   (function frame() {
-    confetti({particleCount: 5, angle: 60, spread: 58, origin: {x: 0, y: 0.7}, colors: LIME, disableForReducedMotion: true});
-    confetti({particleCount: 5, angle: 120, spread: 58, origin: {x: 1, y: 0.7}, colors: LIME, disableForReducedMotion: true});
+    confetti({particleCount: 5, angle: 60, spread: 58, origin: {x: 0, y: 0.7}, colors: IZNIK, shapes: SHAPES, disableForReducedMotion: true});
+    confetti({particleCount: 5, angle: 120, spread: 58, origin: {x: 1, y: 0.7}, colors: IZNIK, shapes: SHAPES, disableForReducedMotion: true});
     if (Date.now() < end) requestAnimationFrame(frame);
   })();
 }

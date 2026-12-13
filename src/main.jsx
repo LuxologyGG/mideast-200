@@ -7,6 +7,7 @@ import {DAYS} from './content/plan';
 import {useRoute} from './lib/router';
 import {initialTheme, isWeak, saveTheme, useProgress} from './lib/store';
 import {Bar, pane, useUntil} from './components/Fx';
+import {Khatam} from './components/Motif';
 import Plan from './pages/Plan';
 import {ClassList, ClassView} from './pages/Classes';
 import Ids from './pages/Ids';
@@ -16,6 +17,8 @@ import Essay from './pages/Essay';
 import ExamPage from './pages/ExamPage';
 import Weak from './pages/Weak';
 import About from './pages/About';
+import '@fontsource-variable/readex-pro';
+import '@fontsource-variable/dm-sans';
 import './styles.css';
 
 const NAV = [
@@ -121,7 +124,7 @@ function App() {
   const exam = <div className="exam-chip"><i/><span>Final exam<b>Thu 12/17 · 4 PM · {until}</b></span></div>;
   return <MotionConfig reducedMotion="user"><div className="app">
     <aside className="side">
-      <a className="brand" href="#/" aria-label="MIDEAST 200 final study space, home"><span className="brand-mark">M<span>200</span></span><span className="brand-name">MIDEAST<span>Final study space</span></span></a>
+      <a className="brand" href="#/" aria-label="MIDEAST 200 final study space, home"><Khatam size={34} className="brand-star"/><span className="brand-name">MIDEAST 200<span>Final study space</span></span></a>
       <div className="side-course"><span className="eyebrow">University of Michigan · Fall 2026</span><p>All 27 classes <span>/</span> one final</p></div>
       <nav className="nav" aria-label="Study modes">{NAV.map(({id, label, icon: Icon}) => {
         const on = sec === id;

@@ -11,7 +11,8 @@ import {CheckSet, Question, StreakDrill, answerText, isRight, weakIds} from '../
 import {IdChips, IdWriter, oneLine} from '../components/IdCard';
 import {TestIntro, TestResults, TestRun, buildTest, finishTest} from '../components/Exam';
 import {EssayBox, ThemeHelp, words} from '../components/EssayBits';
-import {POP, Ring, Ticker, burst, celebrate, clock, pane, useTicker} from '../components/Fx';
+import {POP, Ticker, burst, celebrate, clock, pane, useTicker} from '../components/Fx';
+import {DayTiles} from '../components/Motif';
 
 const periodsOf = classes => CHRONO_FINAL.filter(p => classes.includes(p.cls));
 const sortedPeriods = [...CHRONO_FINAL].sort((a, b) => a.start - b.start);
@@ -60,9 +61,9 @@ export default function Plan() {
         <h1>One day at a time.</h1>
         <p className="muted lede">Seven short days from the new Unit 3 material to the exam. Learn each class, lock it in with a few questions, retest what you missed, then rehearse the real format. Final: {FINAL_GUIDE.logistics[0][1]}, {FINAL_GUIDE.logistics[1][1].split(',')[0]}.</p>
       </div>
-      <div className="head-stat">
-        <Ring value={doneDays / DAYS.length} size={58} stroke={4}><b>{doneDays}</b></Ring>
-        <span>of 7 days done<small>Saved on this device</small></span>
+      <div className="head-stat stars">
+        <DayTiles days={DAYS} doneOf={n => !!prog.plan?.days?.[n]?.done} current={dayN}/>
+        <span>{doneDays} of 7 days done<small>Saved on this device</small></span>
       </div>
     </header>
 

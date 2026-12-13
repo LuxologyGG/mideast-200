@@ -15,6 +15,7 @@ export default function About() {
         <li>The Test 1, Test 2 and final exam study guides (the final guide as finalized on December 10).</li>
         <li>The Canvas class pages for titles, dates and reading lists. Readings appear as citations only.</li>
         <li>Basemap from Natural Earth. Pictures load from Wikipedia with a link to their page.</li>
+        <li>Type set in Readex Pro and DM Sans (SIL Open Font License), served with the site. The star pattern is drawn from Kashan and Iznik star-and-cross tiles.</li>
       </ul><p className="muted small">{COUNTS.classes} classes, {COUNTS.beats} lesson parts, {COUNTS.questions} practice questions, {FINAL_ORDER.length} final terms. Last update: {LAST_UPDATE}.</p></article>
       <article className="panel card"><h3>Your progress</h3><p className="muted">Everything you answer stays in this browser’s storage. Nothing is sent anywhere, and another device starts fresh.</p>
         {!sure ? <button className="btn ghost small" onClick={() => setSure(true)}>Clear my progress</button>
