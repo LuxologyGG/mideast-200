@@ -2,7 +2,8 @@
 import React, {useEffect, useMemo, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {Check, RotateCcw, Shuffle, X} from 'lucide-react';
-import {CHRONO_FINAL, CLASSES} from '../content';
+import {CHRONO_FINAL, CLASSES, FINAL_NEW_SET, FINAL_ORDER, IDS} from '../content';
+import {REGION_COLS, REGION_ERAS, REGION_OF} from '../content/regions';
 import {isWeak, markChrono, shuffle, useProgress} from '../lib/store';
 import {setQuery} from '../lib/router';
 import {RULE, gradeRange, span} from '../lib/chrono';
@@ -12,7 +13,7 @@ const sorted = [...CHRONO_FINAL].sort((a, b) => a.start - b.start || a.end - b.e
 // More room for the crowded CE side: BCE takes 40% of the axis, CE 60%.
 const xOf = y => y < 0 ? 0.4 * (y + 4000) / 4000 : 0.4 + 0.6 * Math.min(y, 2000) / 2000;
 const TICKS = [[-4000, '4000 BCE'], [-3000, '3000'], [-2000, '2000'], [-1000, '1000'], [0, 'BCE | CE'], [500, '500'], [1000, '1000'], [1500, '1500'], [2000, '2000']];
-const MODES = [['explore', 'Explore'], ['type', 'Type the dates'], ['order', 'Put in order']];
+const MODES = [['explore', 'Explore'], ['regions', 'By region'], ['type', 'Type the dates'], ['order', 'Put in order']];
 
 export default function Timeline({query}) {
   const mode = MODES.some(m => m[0] === query.mode) ? query.mode : 'explore';
@@ -25,6 +26,7 @@ export default function Timeline({query}) {
     <div className="row wrap toolbar"><div className="seg" role="tablist">{MODES.map(([k, l]) => <button key={k} role="tab" aria-selected={mode === k} className={mode === k ? 'on' : ''} onClick={() => setQuery({mode: k === 'explore' ? null : k, p: null})}>{l}</button>)}</div></div>
     <AnimatePresence mode="wait"><motion.div key={mode} {...pane}>
       {mode === 'explore' && <Explore focus={query.p}/>}
+      {mode === 'regions' && <Regions/>}
       {mode === 'type' && <TypeDates/>}
       {mode === 'order' && <Order/>}
     </motion.div></AnimatePresence>
@@ -111,5 +113,29 @@ function Order() {
       <button className="btn primary" onClick={() => setSt(fresh())}>Next six</button>
     </motion.div>}
     {st.wrong && !done && <p className="muted small"><X size={12}/> Not that one yet. Look for the earliest start among the rest.</p>}
+  </div>;
+}
+
+const PERIOD = Object.fromEntries(CHRONO_FINAL.map(p => [p.id, p]));
+
+// All 66 short IDs on one grid: rows are the final's periods, columns are regions.
+function Regions() {
+  const [hide, setHide] = useState(false);
+  return <div className="stack">
+    <div className="row wrap between">
+      <p className="muted small rg-note">Every short ID on the final, placed by where and when. Dot = new on the final. Tap a term for its card. Hide the terms and recall what sits in each cell.</p>
+      <button className="btn ghost small" onClick={() => setHide(h => !h)}>{hide ? 'Show terms' : 'Hide terms'}</button>
+    </div>
+    <div className="panel rg-wrap"><table className="rg">
+      <thead><tr><th scope="col">Period</th>{REGION_COLS.map(c => <th key={c} scope="col">{c}</th>)}</tr></thead>
+      <tbody>{REGION_ERAS.map((e, ei) => <tr key={e.label}>
+        <th scope="row"><b>{e.label}</b>{e.periods.map(id => <small key={id}>{PERIOD[id].name} <span>{span(PERIOD[id])}</span></small>)}</th>
+        {REGION_COLS.map((c, ci) => {
+          const ks = FINAL_ORDER.filter(k => REGION_OF[k]?.[0] === ei && REGION_OF[k]?.[1] === ci);
+          return <td key={c}>{hide ? (ks.length ? <span className="rg-count">{ks.length} term{ks.length > 1 ? 's' : ''}</span> : null)
+            : ks.map(k => <a key={k} className="rg-term" href={`#/ids?k=${k}`}><b>{IDS[k].name}</b>{FINAL_NEW_SET.has(k) && <i className="dot-new" aria-label="new on the final"/>}<small>C{IDS[k].cls} · {REGION_OF[k][2]}</small></a>)}</td>;
+        })}
+      </tr>)}</tbody>
+    </table></div>
   </div>;
 }

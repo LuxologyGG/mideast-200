@@ -40,11 +40,12 @@ export const FINAL_GUIDE = {
     'Explain how the term helps answer one of them. That answer is your significance line.'
   ],
   essay: [
-    'About three paragraphs, on how one theme has figured across the semester.',
-    'Paragraph 1: introduce the theme. Define it, and say how it changes over time or shows up in different settings.',
-    'Paragraphs 2 and 3: concrete examples that compare and contrast, from different historical moments, ideally at least 100 years apart. For a modern theme like nationalism, contrast it with earlier material.',
-    'End with a concluding sentence.',
-    'Use at least two concrete examples, and build them from your short IDs.'
+    'About three paragraphs, 20 points. You get two of the ten themes and write on one.',
+    'Intro: define the theme and say why it matters for the class. Set up your compare-contrast.',
+    'Two examples from different historical moments, ideally more than 100 years apart (some modern concepts work over a shorter span). Explain the commonalities, if there are any, and the differences in how the theme appears.',
+    'Use terms from the Short ID section as your examples.',
+    'Conclusion: state the main point of your comparison in 1–2 sentences, as its own short paragraph or at the end of example 2. If you are stuck, start with “These examples demonstrate how…”.',
+    'This structure comes from the instructors’ Dec 14 Canvas announcement, “thematic short essay clarification.”'
   ]
 };
 
@@ -128,7 +129,7 @@ export const THEMES = [
     angle: 'Ideas, objects, rituals and people moving across borders and between communities, which breaks down neat lines between East and West or between religions.',
     use: ['hellenism', 'herakles', 'bowls_magic', 'geniza', 'benjamin', 'nasir', 'silk', 'coffee', 'rumi'],
     pairs: [['herakles', 'bowls_magic', 'A Hellenistic god adapted for a local cult at Seleucia (Hellenistic and Parthian era). Incantation bowls used across religions in late Sasanian Iraq (500s–700s CE).'],
-      ['geniza', 'silk', 'Jewish merchants in Fatimid Cairo traded from the Mediterranean to India (1000s–1100s). Under the Mongols, ideas, art and institutions traveled the Silk Roads (1200s–1300s).']]},
+      ['geniza', 'coffee', 'Jewish merchants in Fatimid Cairo wrote Arabic in Hebrew script and traded from the Mediterranean to India (1000s–1100s). Coffee reached Iran by way of Yemen’s Sufis, and Isfahan’s coffeehouses mixed music and Shahnameh storytelling (about 1650).']]},
   {key: 'adaptation', name: 'Adaptation of past tradition',
     angle: 'Rulers and communities reusing an older past, real or imagined, to claim legitimacy or identity in their own time.',
     use: ['cylinder', 'karnamag', 'investiture', 'dome', 'shahnameh', 'isles', 'iranrev', 'nationalism'],
@@ -138,7 +139,7 @@ export const THEMES = [
     angle: 'How religious communities formed and drew their boundaries slowly, often out of shared traditions, rather than appearing fully formed.',
     use: ['dss', 'isaiah', 'galatians', 'hanif', 'umma_doc', 'shia', 'mahdi', 'sufism', 'khanaqah'],
     pairs: [['galatians', 'umma_doc', 'Paul’s letter shows Jesus’s followers debating whether to stay Jewish (before 70 CE). The Umma document shows an inter-religious coalition at Medina (622 CE).'],
-      ['shia', 'sufism', 'Ali’s partisans became a “sect” only over centuries (from the 600s). Sufi orders became institutions that spread Islam (1100s–1300s).']]},
+      ['dss', 'shia', 'At Qumran, books that became “biblical” sat alongside other writings, so the canon and the group’s boundaries were not yet fixed (about 200 BCE–100 CE). Ali’s partisans hardened into a “sect” only over centuries after the civil wars of 656–661.']]},
   {key: 'unfreedom', name: 'Unfreedom (various forms and manifestations)',
     angle: 'The many kinds of bound and coerced status the course traced, from labor owed to the state to enslaved soldiers, and how they changed.',
     use: ['khufu', 'amarna', 'mawla', 'mamluk'],
@@ -152,7 +153,7 @@ export const THEMES = [
   {key: 'nationalism', name: 'Nationalism',
     angle: 'A modern idea, one people with one language and land, that the course contrasts with earlier empires and earlier ways of belonging.',
     use: ['nationalism', 'isles', 'tanzimat', 'armenian', 'partition', 'nasser', 'iranrev', 'vardan', 'suleiman'],
-    pairs: [['suleiman', 'nationalism', 'A universal empire ruling many peoples as many communities (1500s). The 19th-century nation-state of one people, one language.'],
+    pairs: [['suleiman', 'partition', 'A universal empire ruling many peoples as distinct communities (1500s). Twentieth-century partitions and population exchanges “unmixed” peoples to make uniform nation-states, from Lausanne (1923) to Palestine (1947–48).'],
       ['vardan', 'isles', 'An Armenian story from 451 CE retold to define modern Armenian identity. Philhellenes reimagined ancient Greece to make Greece “the West” (1819).']]},
   {key: 'legitimacy', name: 'Legitimacy (political and religious)',
     angle: 'How rulers and movements justified their power: gods and justice, descent, sacred buildings, titles, and revolutionary religion.',

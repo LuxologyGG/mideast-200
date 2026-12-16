@@ -12,10 +12,19 @@ import {GEO} from '../src/generated/geo.js';
 import {IDS_LATE, LATE_LESSONS, LATE_Q} from '../src/content/late.js';
 import {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GUIDE, FINAL_NAMES, FINAL_NEW, FINAL_ORDER, THEMES} from '../src/content/final.js';
 import {DAYS, FINAL_AT, FINAL_END, stepsFor} from '../src/content/plan.js';
+import {REGION_COLS, REGION_ERAS, REGION_OF} from '../src/content/regions.js';
 
 const errors = [];
 const fail = m => errors.push(m);
+
 const IDS = {...IDS_U1, ...IDS_U2, ...IDS_LATE};
+for (const k of FINAL_ORDER) {
+  const r = REGION_OF[k];
+  if (!r) fail(`Region map is missing ${k}`);
+  else if (!REGION_ERAS[r[0]] || !REGION_COLS[r[1]] || !r[2]) fail(`Region map entry for ${k} is malformed`);
+}
+for (const e of REGION_ERAS) for (const id of e.periods) if (!CHRONO_FINAL.some(p => p.id === id)) fail(`Region row ${e.label}: unknown period ${id}`);
+for (const t of THEMES) for (const [a, b] of t.pairs) if (!IDS[a] || !IDS[b]) fail(`Theme ${t.key}: unknown pair term`);
 const lessons = {...U1A, ...U1B};
 for (const n of Object.keys(U2_EXTRA)) lessons[n] = {...U2_EXTRA[n], beats: U2_LESSONS[n]?.beats || []};
 for (const n of Object.keys(LATE_LESSONS)) lessons[n] = LATE_LESSONS[n];
