@@ -2,7 +2,7 @@
 import React, {useMemo, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowLeft, ArrowRight, BookOpen, Check, Columns2, ListChecks, Play, Rows3, SquareStack} from 'lucide-react';
-import {CANVAS_URL, CHRONO_FINAL, CLASSES, CLASS_LIST, QUESTIONS, UNITS, fmtDate, fmtSpan} from '../content';
+import {CANVAS_URL, CHRONO_FINAL, CLASSES, CLASS_LIST, QUESTIONS, UNITS, fmtSpan} from '../content';
 import {classClips, films} from '../content/films';
 import {markRead, passCheck, setBeat, useProgress} from '../lib/store';
 import {BeatFlow, BeatView, finalIdsOf} from '../components/Learn';
@@ -138,7 +138,7 @@ export function ClassList() {
         const videoSummary = clips ? `${clips} video ${clips === 1 ? 'chapter' : 'chapters'}` : 'Unit film';
         return <motion.a key={c.n} href={`#/class/${c.n}`} className={`lib-row panel ${chk ? 'ok' : ''}`} initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}} transition={{delay: i * .025}}>
           <span className="cnum">{chk ? <Check size={14}/> : c.n}</span>
-          <span className="lib-t"><b>{classTitle(c)}</b><small>{fmtDate(c.date)}{mode !== 'video' && ` · ${c.lesson?.beats.length || 0} parts`}{mode !== 'notes' && ` · ${videoSummary}`} · {finalIdsOf(c.n).length} final terms{read && !chk ? ' · read' : ''}</small></span>
+          <span className="lib-t"><b>{classTitle(c)}</b><small>{[mode !== 'video' && `${c.lesson?.beats.length || 0} parts`, mode !== 'notes' && videoSummary, `${finalIdsOf(c.n).length} final terms`, read && !chk && 'read'].filter(Boolean).join(' · ')}</small></span>
           <ArrowRight size={16} className="go"/>
         </motion.a>;
       })}</div>
@@ -175,7 +175,7 @@ export function ClassView({n}) {
     <a className="back" href="#/classes"><ArrowLeft size={14}/> All classes</a>
     <header className="mode-head">
       <div>
-        <p className="eyebrow">Class {num} · Unit {c.unit} · {fmtDate(c.date)}</p>
+        <p className="eyebrow">Class {num} · Unit {c.unit}</p>
         <h1>{classTitle(c)}</h1>
         {c.lesson?.summary && <p className="muted lede">{c.lesson.summary}</p>}
         {num === ASSYRIAN_FINAL_PERIOD.cls && <p className="muted lede"><strong>For the final,</strong> use {fmtSpan(ASSYRIAN_FINAL_PERIOD)} for the {ASSYRIAN_FINAL_PERIOD.name}.</p>}

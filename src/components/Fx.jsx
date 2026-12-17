@@ -4,7 +4,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {animate, motion} from 'motion/react';
 import confetti from 'canvas-confetti';
-import {FINAL_AT, FINAL_END} from '../content/plan';
 
 export const T = {fast: 0.18, base: 0.24, slow: 0.42};
 export const EASE = [0.2, 0.7, 0.2, 1];
@@ -64,22 +63,6 @@ export function Ring({value, size = 34, stroke = 3, children}) {
 
 export function Bar({value}) {
   return <span className="bar"><motion.i initial={false} animate={{width: `${Math.max(0, Math.min(1, value || 0)) * 100}%`}} transition={{duration: T.slow, ease: EASE}}/></span>;
-}
-
-function untilText(now) {
-  const start = Date.parse(FINAL_AT), end = Date.parse(FINAL_END);
-  if (now >= end) return 'Exam is over';
-  if (now >= start) return 'In progress';
-  const m = Math.floor((start - now) / 60000);
-  const d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
-  if (d > 0) return `in ${d}d ${h}h`;
-  if (h > 0) return `in ${h}h ${mm}m`;
-  return `in ${mm}m`;
-}
-export function useUntil() {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t);}, []);
-  return untilText(now);
 }
 
 export function useTicker(on) {

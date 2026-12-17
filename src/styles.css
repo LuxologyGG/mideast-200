@@ -723,3 +723,16 @@ details.ref[open] summary{margin-bottom:12px;color:var(--text)}
 .rg-term .dot-new{margin-left:5px}
 .rg-term small{display:block;color:var(--muted);line-height:1.35;margin-top:2px}
 .rg-count{color:var(--faint);font-size:12px}
+
+/* Exams hub and exam pages */
+.exam-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.exam-card{display:flex;flex-direction:column;gap:2px;padding:24px;transition:border-color .2s,background .2s}
+.exam-card:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+.exam-card h2{margin-bottom:8px}
+.exam-card p{margin-bottom:6px}
+.exam-go{margin-top:auto;padding-top:14px;display:inline-flex;align-items:center;gap:6px;color:var(--hi);font-size:13px;font-weight:500}
+.exam-view .plan-grid{margin-bottom:16px;align-items:start}
+.exam-view .chip small{color:var(--faint);font-size:10.5px}
+.exam-plan{margin-top:40px}
+.exam-plan>.eyebrow{margin-bottom:6px}
+@media (max-width:760px){.exam-cards{grid-template-columns:1fr}.exam-view .plan-grid{grid-template-columns:1fr}}

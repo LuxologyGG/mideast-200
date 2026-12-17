@@ -1,4 +1,4 @@
-// Classes 21–27, written from their slides and roadmaps after they posted (Nov 12 – Dec 10, 2026).
+// Classes 21–27, written from their slides and roadmaps after they posted.
 // Everything is paraphrased; no slide text or images are copied. Readings are cited, never summarized.
 // Map pins are modern locations. Sensitive history (genocide, expulsion, war) follows the lecture's framing.
 

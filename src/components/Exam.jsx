@@ -46,7 +46,7 @@ export function TestIntro({full, onStart}) {
       <tr><th>Essay</th><td>1 of 2 themes, about 3 paragraphs</td><td>20 pts</td></tr>
     </tbody></table>
       : <p>5 true/false, 5 multiple choice, chronology for today’s periods, then 2 of 4 short IDs. Closed notes.</p>}
-    <p className="muted small">{RULE} The real exam is handwritten, Thursday 4–6 pm in UMMA Auditorium, with about 80 minutes of work and the full two hours allowed.</p>
+    <p className="muted small">{RULE} The real exam is handwritten, with about 80 minutes of work and the full two hours allowed.</p>
     <button className="btn primary" onClick={onStart}>Start the clock</button>
   </motion.article>;
 }

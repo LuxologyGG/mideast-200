@@ -1,5 +1,5 @@
 // Assembles every content module into the shapes the pages use.
-import {CANVAS_URL, CLASS_META, COURSE, NO_SECTION_NOTE, PARTS, SECTION_META, TESTS, UNITS} from './schedule.js';
+import {CANVAS_URL, CLASS_META, COURSE, PARTS, SECTION_META, TESTS, UNITS} from './schedule.js';
 import {U1A} from './u1a.js';
 import {U1B} from './u1b.js';
 import {U1Q} from './u1q.js';
@@ -12,16 +12,13 @@ import {IDS_LATE, LATE_LESSONS, LATE_Q} from './late.js';
 import {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GROUPS, FINAL_GUIDE, FINAL_NAMES, FINAL_NEW, FINAL_ORDER, THEMES} from './final.js';
 import images from '../images.json';
 
-export {CANVAS_URL, COURSE, NO_SECTION_NOTE, PARTS, TESTS, UNITS, CHRONO_SRC, CHRONO_U1, CHRONO_U2, CONTEXT_TIMELINES, fmtSpan, fmtYear, PLACES, QUIZ, QUIZ_GROUPS, SAME_AS};
+export {CANVAS_URL, COURSE, PARTS, TESTS, UNITS, CHRONO_SRC, CHRONO_U1, CHRONO_U2, CONTEXT_TIMELINES, fmtSpan, fmtYear, PLACES, QUIZ, QUIZ_GROUPS, SAME_AS};
 export {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GROUPS, FINAL_GUIDE, FINAL_NEW, FINAL_ORDER, THEMES};
 export const themeByKey = Object.fromEntries(THEMES.map(t => [t.key, t]));
 
 const unitOf = n => UNITS.find(u => n >= u.classes[0] && n <= u.classes[1]);
 const partOf = n => PARTS.find(p => n >= p.classes[0] && n <= p.classes[1]);
 export const unitByNum = Object.fromEntries(UNITS.map(u => [u.n, u]));
-
-const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-export const fmtDate = iso => {const [y, m, d] = iso.split('-').map(Number); const dt = new Date(Date.UTC(y, m - 1, d)); return `${DAYS[dt.getUTCDay()]} ${m}/${d}`;};
 
 // Short IDs. Names follow the finalized final exam guide; the unit guides' spellings stay searchable as alt.
 const withSrc = (ids, guide) => Object.fromEntries(Object.entries(ids).map(([k, v]) => [k, {key: k, ...v, src: v.src || [`Class ${v.cls} slides`, guide]}]));

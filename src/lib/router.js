@@ -9,6 +9,7 @@ const TEST_TAB = {essay: '#/essay', ids: '#/ids', chrono: '#/timeline', terms: '
 
 function legacy(path, query) {
   const [a, b] = path;
+  if (a === 'plan') return '#/exams/final';
   if (a === 'unit' || a === 'section' || a === 'map') return '#/';
   if (a === 'test') {
     if (b !== 'final') return '#/';
