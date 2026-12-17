@@ -2,7 +2,8 @@ import React, {useId, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import {BookOpen, Play, X} from 'lucide-react';
 import {CHRONO_FINAL, CLASSES, fmtSpan} from '../content';
-import {classClips} from '../content/films';
+import {classClips, classClipsFor} from '../content/films';
+import {useVideoSource} from '../lib/videoSource';
 import {StudyPlayer} from './StudyPlayer';
 import {BeatView} from './Learn';
 import './ReviewAction.css';
@@ -58,11 +59,13 @@ function ReviewDialog({title, cls, unit, beat, beats, clip, period, trigger, aut
 export function ReviewAction({target, primary = false, compact = false, autoPlay = true}) {
   const [open, setOpen] = useState(false);
   const trigger = useRef(null);
+  const {source} = useVideoSource();
   const lesson = CLASSES[target?.cls];
   if (!lesson?.n || !target.label) return null;
   const beats = lesson.lesson?.beats || [];
   const beat = Number.isInteger(target.beat) ? target.beat : null;
-  const clip = classClips[lesson.n]?.find(c => c.key === target.clip?.key);
+  const clip = classClipsFor(source)[lesson.n]?.find(c => c.key === target.clip?.key)
+    ?? classClips[lesson.n]?.find(c => c.key === target.clip?.key);
   const period = target.period && CHRONO_FINAL.find(p => p.id === target.period.id);
   if (!clip && !period && !beats[beat]) return null;
   const seconds = clip && Math.round(clip.end - clip.start);

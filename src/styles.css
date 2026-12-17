@@ -522,11 +522,11 @@ details.ref[open] summary{margin-bottom:12px;color:var(--text)}
 .field-notes-actions{margin-bottom:12px}
 .field-notes-link{max-width:100%;white-space:normal}
 .field-notes-link svg{flex:none}
-.unit-study-player{max-width:860px;margin-bottom:16px}
+.unit-study-player{max-width:1180px;margin-bottom:16px}
 .class-film-overview{margin-bottom:14px}
 .class-film-overview h2{margin-bottom:4px}
 .class-film-overview p{margin:0}
-.class-film-only{max-width:860px}
+.class-film-only{max-width:1180px}
 .class-film-study>.class-check-action{margin-top:16px}
 .class-guided{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:20px}
 .class-part-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:10px}
