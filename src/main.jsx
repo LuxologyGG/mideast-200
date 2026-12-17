@@ -1,15 +1,15 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AnimatePresence, MotionConfig, motion} from 'motion/react';
-import {BookOpen, CalendarDays, ChevronRight, CornerDownLeft, Feather, Layers, Moon, PenLine, Search, Sun, Target, Timer, Waypoints, X} from 'lucide-react';
+import {BookOpen, CalendarDays, ChevronRight, CornerDownLeft, Feather, GraduationCap, Info, Layers, Moon, PenLine, Search, Sun, Target, Timer, Waypoints, X} from 'lucide-react';
 import {CHRONO_FINAL, FINAL_ORDER, search} from './content';
 import {DAYS} from './content/plan';
 import {useRoute} from './lib/router';
 import {initialTheme, isWeak, saveTheme, useProgress} from './lib/store';
 import {focusFor} from './lib/focus';
-import {Bar, pane, useUntil} from './components/Fx';
+import {Bar, pane} from './components/Fx';
 import {Khatam} from './components/Motif';
-import Plan from './pages/Plan';
+import {ExamHub, ExamView, examByKey} from './pages/Exams';
 import {ClassList, ClassView} from './pages/Classes';
 import Ids from './pages/Ids';
 import Timeline from './pages/Timeline';
@@ -18,12 +18,13 @@ import Essay from './pages/Essay';
 import ExamPage from './pages/ExamPage';
 import Weak from './pages/Weak';
 import About from './pages/About';
+import {EditLayer, InstructorPage} from './cms';
 import '@fontsource-variable/readex-pro';
 import '@fontsource-variable/dm-sans';
 import './styles.css';
 
 const NAV = [
-  {id: '', label: 'Final plan', icon: CalendarDays},
+  {id: '', label: 'Exams', icon: CalendarDays},
   {id: 'classes', label: 'Classes', icon: BookOpen},
   {id: 'ids', label: 'Short IDs', icon: PenLine},
   {id: 'timeline', label: 'Timeline', icon: Waypoints},
@@ -32,12 +33,19 @@ const NAV = [
   {id: 'exam', label: 'Practice exam', icon: Timer},
   {id: 'weak', label: 'Weak spots', icon: Target}
 ];
-const sectionOf = a => a === 'class' ? 'classes' : (a || '');
+const sectionOf = a => a === 'class' ? 'classes' : a === 'exams' ? '' : (a || '');
+const TITLES = {about: 'About this site', instructor: 'Instructors'};
+const pageName = (path, active) => {
+  const [a, b] = path;
+  if (a === 'class') return `Class ${b}`;
+  if (a === 'exams') return examByKey[b]?.name || 'Exams';
+  return active?.label || TITLES[a] || 'Exams';
+};
 
 function navMeta(id, prog, weakCount) {
   const now = Date.now();
   switch (id) {
-    case '': return `${DAYS.filter(d => prog.plan?.days?.[d.n]?.done).length}/7`;
+    case '': return '';
     case 'classes': return `${Object.keys(prog.checks).length}/27`;
     case 'ids': return `${FINAL_ORDER.filter(k => (prog.ids[k]?.best ?? 0) >= 4).length}/${FINAL_ORDER.length}`;
     case 'timeline': return `${CHRONO_FINAL.filter(p => prog.chrono[p.id] && !isWeak(prog.chrono[p.id])).length}/19`;
@@ -53,7 +61,8 @@ function Page({route}) {
   const [a, b] = route.path;
   const q = route.query;
   switch (a) {
-    case undefined: return <Plan/>;
+    case undefined: return <ExamHub/>;
+    case 'exams': return <ExamView k={b}/>;
     case 'classes': return <ClassList/>;
     case 'class': return <ClassView n={b}/>;
     case 'ids': return <Ids query={q}/>;
@@ -63,7 +72,8 @@ function Page({route}) {
     case 'exam': return <ExamPage/>;
     case 'weak': return <Weak/>;
     case 'about': return <About/>;
-    default: return <section><h1>Page not found.</h1><a className="btn primary" href="#/">Go to the final plan</a></section>;
+    case 'instructor': return <InstructorPage path={route.path.slice(1)} query={q}/>;
+    default: return <section><h1>Page not found.</h1><a className="btn primary" href="#/">Go to the exams</a></section>;
   }
 }
 
@@ -99,7 +109,6 @@ function App() {
   const weakCount = useMemo(() => focusFor(prog).itemCount, [prog.q, prog.ids, prog.chrono]);
   const [theme, setTheme] = useState(initialTheme);
   const [searching, setSearching] = useState(false);
-  const until = useUntil();
   const sec = sectionOf(route.path[0]);
   const active = NAV.find(n => n.id === sec);
   const doneDays = DAYS.filter(d => prog.plan?.days?.[d.n]?.done).length;
@@ -115,19 +124,16 @@ function App() {
   }, []);
   useEffect(() => {setSearching(false); window.scrollTo({top: 0});}, [route.path.join('/')]);
   useEffect(() => {
-    const [a, b] = route.path;
-    const name = a === 'class' ? `Class ${b}` : active?.label || (a === 'about' ? 'About' : 'Final plan');
-    document.title = `${name} · MIDEAST 200 final study space`;
+    document.title = `${pageName(route.path, active)} · MIDEAST 200 study space`;
   }, [route, active]);
   useEffect(() => {
     const nav = document.querySelector('.nav'), item = nav?.querySelector('[aria-current=page]');
     if (nav && item && nav.scrollWidth > nav.clientWidth) nav.scrollTo({left: item.offsetLeft - nav.offsetLeft - (nav.clientWidth - item.clientWidth) / 2, behavior: 'smooth'});
   }, [sec]);
-  const exam = <div className="exam-chip"><i/><span>Final exam<b>Thu 12/17 · 4 PM · {until}</b></span></div>;
   return <MotionConfig reducedMotion="user"><div className="app">
     <aside className="side">
-      <a className="brand" href="#/" aria-label="MIDEAST 200 final study space, home"><Khatam size={34} className="brand-star"/><span className="brand-name">MIDEAST 200<span>Final study space</span></span></a>
-      <div className="side-course"><span className="eyebrow">University of Michigan · Fall 2026</span><p>All 27 classes <span>/</span> one final</p></div>
+      <a className="brand" href="#/" aria-label="MIDEAST 200 study space, home"><Khatam size={34} className="brand-star"/><span className="brand-name">MIDEAST 200<span>Study space</span></span></a>
+      <div className="side-course"><span className="eyebrow">University of Michigan</span><p>27 classes <span>/</span> three exams <span>/</span> one final</p></div>
       <nav className="nav" aria-label="Study modes">{NAV.map(({id, label, icon: Icon}) => {
         const on = sec === id;
         const meta = navMeta(id, prog, weakCount);
@@ -137,30 +143,32 @@ function App() {
         </a>;
       })}</nav>
       <div className="side-bottom">
-        <div className="side-prog"><div className="row between"><span>Final plan</span><b>{doneDays}<small> / 7 days</small></b></div><Bar value={doneDays / 7}/><p>Saved on this device</p></div>
-        <div className="side-foot"><span><i/> Ready</span>
+        <div className="side-prog"><div className="row between"><span>Final exam plan</span><b>{doneDays}<small> / 7 days</small></b></div><Bar value={doneDays / 7}/><p>Saved on this device</p></div>
+        <div className="side-foot">
+          <div className="row"><a className="icon-btn" href="#/about" aria-label="About this site" title="About this site"><Info size={15}/></a>
+            <a className="icon-btn" href="#/instructor" aria-label="Instructor sign in" title="Instructor sign in"><GraduationCap size={15}/></a></div>
           <div className="row"><button className="icon-btn" aria-label={theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={15}/> : <Moon size={15}/>}</button>
             <button className="icon-btn" aria-label="Search" onClick={() => setSearching(true)}><Search size={15}/></button></div></div>
       </div>
     </aside>
     <div className="work">
       <header className="top">
-        <div className="crumb"><a href="#/">Study space</a><ChevronRight size={12}/><span>{route.path[0] === 'class' ? `Class ${route.path[1]}` : active?.label || (route.path[0] === 'about' ? 'About' : 'Final plan')}</span></div>
+        <div className="crumb"><a href="#/">Study space</a><ChevronRight size={12}/><span>{pageName(route.path, active)}</span></div>
         <div className="top-actions">
           <button className="search-btn" onClick={() => setSearching(true)} aria-label="Search everything"><Search size={15}/><span>Search everything</span><kbd>⌘ K</kbd></button>
           <button className="icon-btn theme-mobile" aria-label={theme === 'dark' ? 'Light theme' : 'Dark theme'} onClick={() => setTheme(t => t === 'dark' ? 'light' : 'dark')}>{theme === 'dark' ? <Sun size={15}/> : <Moon size={15}/>}</button>
-          {exam}
         </div>
       </header>
       <main className="main" id="main">
         <AnimatePresence mode="wait"><motion.div key={route.path.join('/') || 'plan'} {...pane}><Page route={route}/></motion.div></AnimatePresence>
         <footer className="foot">
-          <span>Unofficial study aid <span>·</span> not reviewed by the instructors <span>·</span> not a substitute for the readings, lectures or sections</span>
-          <span><a href="#/about">About this site</a> <span>·</span> Progress stays in this browser</span>
+          <span>Study aid <span>·</span> not a substitute for the readings, lectures or sections</span>
+          <span><a href="#/about">About this site</a> <span>·</span> <a href="#/instructor">Instructor sign in</a> <span>·</span> Progress stays in this browser</span>
         </footer>
       </main>
     </div>
     <AnimatePresence>{searching && <SearchDialog onClose={() => setSearching(false)}/>}</AnimatePresence>
+    <EditLayer/>
   </div></MotionConfig>;
 }
 

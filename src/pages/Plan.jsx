@@ -2,8 +2,8 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowLeft, ArrowRight, CalendarClock, Check, Clock3, RotateCcw, Sparkles} from 'lucide-react';
-import {CHRONO_FINAL, CLASSES, COMMON_MISTAKES, FINAL_GUIDE, FINAL_NEW_SET, FINAL_ORDER, IDS, QUESTIONS, THEMES, fmtDate, qById, themeByKey} from '../content';
-import {DAYS, dayByN, currentDay, stepsFor} from '../content/plan';
+import {CHRONO_FINAL, CLASSES, COMMON_MISTAKES, FINAL_GUIDE, FINAL_NEW_SET, FINAL_ORDER, IDS, QUESTIONS, THEMES, qById, themeByKey} from '../content';
+import {DAYS, dayByN, stepsFor} from '../content/plan';
 import {classClips} from '../content/films';
 import {blankDay, getProgress, isWeak, markChrono, markQuestion, markRead, passCheck, resetDay, setPlanDay, shuffle, updateDay, useProgress} from '../lib/store';
 import {RULE, gradeRange, span} from '../lib/chrono';
@@ -41,7 +41,7 @@ export function dayProgress(day, ds) {
 
 export default function Plan() {
   const prog = useProgress();
-  const dayN = prog.plan?.day || currentDay();
+  const dayN = prog.plan?.day || 1;
   const day = dayByN[dayN];
   const ds = {...blankDay(), ...(prog.plan?.days?.[dayN] || {})};
   const steps = useMemo(() => stepsFor(day), [day]);
@@ -55,7 +55,6 @@ export default function Plan() {
     if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({behavior: 'smooth', block: 'start'});
   };
   const next = () => go(step + 1);
-  const today = currentDay();
   const doneDays = DAYS.filter(d => prog.plan?.days?.[d.n]?.done).length;
   const ctx = {day, ds, setDS, next, go, step, steps, dayN};
 
@@ -64,8 +63,8 @@ export default function Plan() {
     <header className="mode-head">
       <div>
         <p className="eyebrow">Final exam · all 27 classes</p>
-        <h1>One day at a time.</h1>
-        <p className="muted lede">Seven short days from the new Unit 3 material to the exam. Learn each class, lock it in with a few questions, retest what you missed, then rehearse the real format. Final: {FINAL_GUIDE.logistics[0][1]}, {FINAL_GUIDE.logistics[1][1].split(',')[0]}.</p>
+        <h2>One day at a time.</h2>
+        <p className="muted lede">Seven short days from the new Unit 3 material to the exam. Learn each class, lock it in with a few questions, retest what you missed, then rehearse the real format.</p>
       </div>
       <div className="head-stat stars">
         <DayTiles days={DAYS} doneOf={n => !!prog.plan?.days?.[n]?.done} current={dayN}/>
@@ -78,8 +77,7 @@ export default function Plan() {
       const p = dayProgress(d, s);
       return <button key={d.n} className={`day ${d.n === dayN ? 'on' : ''} ${s?.done ? 'done' : ''}`} onClick={() => setPlanDay(d.n)} aria-current={d.n === dayN ? 'step' : undefined}>
         <span className="day-n">{s?.done ? <Check size={14}/> : `0${d.n}`}</span>
-        <span className="day-t"><b>{d.label}</b><small>{d.title}</small></span>
-        {d.n === today && <i className="today">Today</i>}
+        <span className="day-t"><b>{d.label.split(':')[0]}</b><small>{d.title}</small></span>
         <span className="day-bar"><motion.i initial={false} animate={{width: `${(s?.done ? 1 : p) * 100}%`}}/></span>
       </button>;
     })}</nav>
@@ -148,7 +146,7 @@ function PlanStep({ctx}) {
         const ok = !!chk?.set?.length && !chk.queue.length;
         return <a key={c} className={`classrow ${ok ? 'ok' : ''}`} href={`#/class/${c}`}>
           <span className="cnum">{ok ? <Check size={14}/> : c}</span>
-          <span><b>{CLASSES[c].title}</b><small>{fmtDate(CLASSES[c].date)} · {CLASSES[c].lesson?.beats.length || 0} parts · {finalIdsOf(c).length} final terms</small></span>
+          <span><b>{CLASSES[c].title}</b><small>{CLASSES[c].lesson?.beats.length || 0} parts · {finalIdsOf(c).length} final terms</small></span>
         </a>;
       })}</div>}
       {day.kind === 'full' && <FormatTable/>}
@@ -166,7 +164,7 @@ function PlanStep({ctx}) {
       <SuggestedReview/>
       {dayN === 1 && <div className="glance">
         <p className="eyebrow"><CalendarClock size={12}/> The final at a glance</p>
-        <dl>{FINAL_GUIDE.logistics.slice(0, 4).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl>{FINAL_GUIDE.logistics.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
       </div>}
       {ids.length > 0 && <><h3>Short IDs from today</h3><IdChips ids={ids}/><p className="muted small"><i className="dot-new"/> new on the final guide</p></>}
       {periods.length > 0 && <><h3>Periods from today</h3><div className="chips">{periods.map(p => <span key={p.id} className="chip">{p.name} · {span(p)}</span>)}</div></>}
@@ -413,7 +411,6 @@ function SkimStep({ctx}) {
     <article className="panel card">
       <h2>Before you go</h2>
       <dl className="glance-dl">{FINAL_GUIDE.logistics.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <p className="muted small">{FINAL_GUIDE.extraCredit}</p>
       <h3>Common mistakes from Unit Test 2</h3>
       <ul className="tips">{COMMON_MISTAKES.map(m => <li key={m.text}>{m.text}</li>)}</ul>
     </article>

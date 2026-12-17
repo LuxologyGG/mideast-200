@@ -1,20 +1,44 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {Captions, ChevronDown, ChevronLeft, ChevronRight, Expand, Pause, Play, RotateCcw, Shrink, Volume2, VolumeX} from 'lucide-react';
-import {classClips, films} from '../content/films';
+import {classClipsFor, filmFor} from '../content/films';
+import {useVideoSource} from '../lib/videoSource';
+import {VideoSourcePicker} from './VideoSourcePicker';
+import {FollowAlong} from './FollowAlong';
 import './StudyPlayer.css';
 
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const frame = 1 / 30;
 
-export function StudyPlayer({unit, classNumber, clip, guided = false, onChapter, onFinish}) {
-  const film = films[unit];
-  const clips = useMemo(() => clip ? [clip] : classClips[classNumber], [classNumber, clip]);
-  const scoped = !!clips?.length;
-  return <Player key={clip?.key ?? unit + '-' + classNumber} film={film} chapters={scoped ? clips : film.chapters}
-    guided={guided && scoped} onChapter={onChapter} onFinish={onFinish}/>;
+export function StudyPlayer({unit, classNumber, clip, guided = false, picker = true, onChapter, onFinish}) {
+  const {source} = useVideoSource();
+  // Prefer the chosen narrator; otherwise fall back to ChatGPT for the same scope.
+  const pick = src => {
+    const film = filmFor(src, unit);
+    if (!film) return null;
+    if (clip) {
+      const found = film.chapters.find(c => c.key && c.key === clip.key);
+      return found ? {film, chapters: [found]} : null;
+    }
+    if (classNumber) {
+      const list = classClipsFor(src)[classNumber];
+      return list?.length ? {film, chapters: list} : null;
+    }
+    return {film, chapters: film.chapters, whole: true};
+  };
+  const own = pick(source), chosen = own || pick('chatgpt');
+  const fellBack = source === 'claude' && !own;
+  if (!chosen) return null;
+  const {film, chapters, whole} = chosen;
+  const scoped = !whole;
+  return <div className="sp-wrap">
+    {picker && <VideoSourcePicker/>}
+    {fellBack && <p className="sp-fallback" role="status">Claude didn't make this one, so this is ChatGPT’s video.</p>}
+    <Player key={film.source + (clip?.key ?? unit + '-' + classNumber)} film={film} chapters={chapters}
+      scope={clip ? 'clip' : whole ? 'unit' : 'class'} guided={guided && scoped} onChapter={onChapter} onFinish={onFinish}/>
+  </div>;
 }
 
-function Player({film, chapters, guided, onChapter, onFinish}) {
+function Player({film, chapters, scope, guided, onChapter, onFinish}) {
   const root = useRef(null), media = useRef(null);
   const [index, setIndex] = useState(0);
   const [elapsed, setElapsed] = useState(0);
@@ -135,7 +159,7 @@ function Player({film, chapters, guided, onChapter, onFinish}) {
   const PlayIcon = playing ? Pause : stop === 'end' ? RotateCcw : Play;
   const link = 'https://mideast200-field-notes-2026.vercel.app/#u' + film.unit + '/' + chapter.key;
 
-  return <section className="study-player" ref={root} aria-label={film.title + ' · AI narration'}>
+  return <div className="sp-layout"><section className="study-player" ref={root} aria-label={film.title + ' · AI narration'}>
     <div className="sp-screen">
       <video ref={media} playsInline crossOrigin="anonymous" preload="metadata" src={film.src}
         poster={film.poster} muted={muted} aria-label={chapter.title}
@@ -198,6 +222,8 @@ function Player({film, chapters, guided, onChapter, onFinish}) {
       </div>
       {chapters.length > 1 && <button type="button" aria-label="Next chapter" disabled={index === chapters.length - 1} onClick={() => jump(index + 1)}><ChevronRight size={20}/></button>}
     </div>
-    {(error || captionError) && <p className="sp-error" role="status">{error || 'Captions could not load.'} <a href={link}>Open in Field Notes</a></p>}
-  </section>;
+    {(error || captionError) && <p className="sp-error" role="status">{error || 'Captions could not load.'} {film.source !== 'claude' && <a href={link}>Open in Field Notes</a>}</p>}
+  </section>
+  <FollowAlong film={film} chapters={chapters} offsets={offsets} index={index} scope={scope} onJump={jump}/>
+  </div>;
 }

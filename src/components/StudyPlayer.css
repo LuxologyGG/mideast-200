@@ -62,3 +62,44 @@
 .study-player:fullscreen .sp-screen { min-height:0; flex:1; }
 .study-player:fullscreen .sp-controls { background:var(--surface); padding-bottom:max(4px,env(safe-area-inset-bottom)); }
 .study-player:fullscreen .sp-chapters { display:none; }
+
+/* Video and follow-along panel. Two columns when the space allows. */
+.sp-wrap { container-type:inline-size; container-name:spw; width:100%; }
+.sp-fallback { margin:0 0 10px; font-size:13.5px; color:var(--warn); }
+.sp-layout { display:grid; gap:14px; grid-template-columns:minmax(0,1fr); align-items:stretch; }
+.fa { position:relative; min-height:0; border-radius:14px; background:var(--surface); }
+.fa-scroll { max-height:min(70vh,560px); overflow:auto; overscroll-behavior:contain; padding:18px 18px 16px; }
+@container spw (min-width:820px) {
+  .sp-layout { grid-template-columns:minmax(0,1.7fr) minmax(280px,1fr); }
+  .fa-scroll { position:absolute; inset:0; max-height:none; }
+}
+.fa-eyebrow { margin:0 0 4px; font-size:12px; font-weight:600; letter-spacing:.01em; color:var(--gold); }
+.fa-card h3 { margin:0 0 6px; font-family:var(--display); font-weight:500; font-size:20px; line-height:1.25; letter-spacing:-.01em; }
+.fa-line { margin:0 0 14px; font-size:13.5px; color:var(--muted); }
+.fa-rubric { display:grid; gap:12px; }
+.fa-rubric section { padding:11px 13px; border-radius:11px; background:var(--surface2); }
+.fa-rubric h4, .fa-chapters h4, .fa-missing h4 { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin:0 0 5px; font-size:12px; font-weight:600; color:var(--hi); }
+.fa-rubric h4 small { font-size:11.5px; font-weight:500; color:var(--faint); }
+.fa-rubric p { margin:0 0 6px; font-size:13.5px; line-height:1.5; }
+.fa-rubric p:last-child { margin-bottom:0; }
+.fa-practice { margin-top:12px; color:var(--hi); background:var(--accent-soft); border-color:transparent; }
+.fa-practice:hover { background:var(--surface3); }
+.fa-chapters { margin-top:20px; }
+.fa-chapters h4, .fa-missing h4 { color:var(--muted); }
+.fa-chapters ol { list-style:none; margin:0; padding:0; position:relative; max-height:15.5rem; overflow:auto; overscroll-behavior:contain; border-radius:11px; }
+.fa-chapters li + li { margin-top:2px; }
+.fa-chapters button { display:flex; align-items:baseline; gap:10px; width:100%; min-height:42px; padding:8px 10px; border-radius:9px; text-align:left; font-size:13.5px; line-height:1.35; color:var(--muted); }
+.fa-chapters button:hover { background:var(--surface2); color:var(--text); }
+.fa-chapters button[aria-current=true] { background:var(--accent-soft); color:var(--text); font-weight:600; }
+.fa-chapters button[aria-current=true] svg { margin-left:auto; align-self:center; flex:none; color:var(--hi); }
+.fa-chapters time { flex:none; width:2.9em; font-size:12px; font-variant-numeric:tabular-nums; color:var(--faint); }
+.fa-chapters button[aria-current=true] time { color:var(--hi); }
+.fa-missing { margin-top:20px; padding:13px 14px; border-radius:12px; background:var(--gold-soft); }
+.fa-missing h4 { color:var(--gold); }
+.fa-missing ul { list-style:none; margin:0 0 12px; padding:0; display:grid; gap:9px; }
+.fa-missing li b { display:block; font-size:13.5px; font-weight:600; }
+.fa-missing li span { display:block; font-size:12.5px; line-height:1.45; color:var(--muted); }
+@media (prefers-reduced-motion:no-preference) {
+  .fa-card { animation:fa-in .24s cubic-bezier(.2,.7,.2,1); }
+}
+@keyframes fa-in { from { opacity:0; transform:translateY(5px); } }

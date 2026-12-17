@@ -2,7 +2,7 @@
 import React, {useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowLeft, ArrowRight, ChevronDown, Flame, ListChecks, Rows3} from 'lucide-react';
-import {CLASSES, FINAL_ORDER, IDS, fmtDate} from '../content';
+import {CLASSES, FINAL_ORDER, IDS} from '../content';
 import {IdChips, IdModel} from './IdCard';
 import {MiniMap, Stamp, Visual, WikiImg} from './Media';
 import {POP, T, pane, useKeys} from './Fx';
@@ -75,7 +75,7 @@ export function Express({cls, onCheck, renderReview}) {
     <header className="xp-head">
       <span className="cnum big">{cls}</span>
       <div>
-        <p className="eyebrow">{fmtDate(c.date)}{c.unit ? ` · Unit ${c.unit}` : ''}</p>
+        <p className="eyebrow">{c.unit ? `Unit ${c.unit}` : ''}</p>
         <h2>{c.title}</h2>
       </div>
     </header>

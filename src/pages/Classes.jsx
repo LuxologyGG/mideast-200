@@ -2,8 +2,10 @@
 import React, {useMemo, useRef, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {ArrowLeft, ArrowRight, BookOpen, Check, Columns2, ListChecks, Play, Rows3, SquareStack} from 'lucide-react';
-import {CANVAS_URL, CHRONO_FINAL, CLASSES, CLASS_LIST, QUESTIONS, UNITS, fmtDate, fmtSpan} from '../content';
-import {classClips, films} from '../content/films';
+import {CANVAS_URL, CHRONO_FINAL, CLASSES, CLASS_LIST, QUESTIONS, UNITS, fmtSpan} from '../content';
+import {classClips, classClipsFor, films} from '../content/films';
+import {useVideoSource} from '../lib/videoSource';
+import {VideoSourcePicker} from '../components/VideoSourcePicker';
 import {markRead, passCheck, setBeat, useProgress} from '../lib/store';
 import {BeatFlow, BeatView, finalIdsOf} from '../components/Learn';
 import {CheckSet} from '../components/Quiz';
@@ -109,6 +111,7 @@ function ClassFilm({classInfo, beats, guided, savedPart, onPartChange, onCheck})
 
 export function ClassList() {
   const prog = useProgress();
+  const {source} = useVideoSource();
   const [mode, chooseMode] = useClassStudyMode();
   const [openUnit, setOpenUnit] = useState(null);
   return <section>
@@ -123,6 +126,7 @@ export function ClassList() {
     {UNITS.map(u => <section key={u.n} className="unit-block">
       <h2 className="unit-h"><span>Unit {u.n}</span>{u.title}<small>{u.span}</small></h2>
       <div className="row wrap field-notes-actions">
+        <VideoSourcePicker compact/>
         {films[u.n] && <button type="button" className={`btn field-notes-link${openUnit === u.n ? '' : ' primary'}`}
           aria-expanded={openUnit === u.n} aria-controls={`unit-film-${u.n}`} onClick={() => setOpenUnit(current => current === u.n ? null : u.n)}>
           <Play size={14} aria-hidden="true"/> {openUnit === u.n ? 'Close' : 'Watch'} Unit {u.n} film
@@ -130,15 +134,15 @@ export function ClassList() {
         <a className="btn field-notes-link" href={`${FIELD_NOTES}test${u.n}.html`}><ListChecks size={14} aria-hidden="true"/> Unit {u.n} practice test</a>
       </div>
       <div className="unit-study-player" id={`unit-film-${u.n}`} hidden={openUnit !== u.n}>
-        {openUnit === u.n && <StudyPlayer unit={u.n}/>}
+        {openUnit === u.n && <StudyPlayer unit={u.n} picker={false}/>}
       </div>
       <div className="lib">{CLASS_LIST.filter(c => c.unit === u.n).map((c, i) => {
         const read = !!prog.read[c.n], chk = !!prog.checks[c.n];
-        const clips = classClips[c.n]?.length || 0;
+        const clips = (classClipsFor(source)[c.n]?.length || classClips[c.n]?.length) || 0;
         const videoSummary = clips ? `${clips} video ${clips === 1 ? 'chapter' : 'chapters'}` : 'Unit film';
         return <motion.a key={c.n} href={`#/class/${c.n}`} className={`lib-row panel ${chk ? 'ok' : ''}`} initial={{opacity: 0, y: 8}} animate={{opacity: 1, y: 0}} transition={{delay: i * .025}}>
           <span className="cnum">{chk ? <Check size={14}/> : c.n}</span>
-          <span className="lib-t"><b>{classTitle(c)}</b><small>{fmtDate(c.date)}{mode !== 'video' && ` · ${c.lesson?.beats.length || 0} parts`}{mode !== 'notes' && ` · ${videoSummary}`} · {finalIdsOf(c.n).length} final terms{read && !chk ? ' · read' : ''}</small></span>
+          <span className="lib-t"><b>{classTitle(c)}</b><small>{[mode !== 'video' && `${c.lesson?.beats.length || 0} parts`, mode !== 'notes' && videoSummary, `${finalIdsOf(c.n).length} final terms`, read && !chk && 'read'].filter(Boolean).join(' · ')}</small></span>
           <ArrowRight size={16} className="go"/>
         </motion.a>;
       })}</div>
@@ -175,7 +179,7 @@ export function ClassView({n}) {
     <a className="back" href="#/classes"><ArrowLeft size={14}/> All classes</a>
     <header className="mode-head">
       <div>
-        <p className="eyebrow">Class {num} · Unit {c.unit} · {fmtDate(c.date)}</p>
+        <p className="eyebrow">Class {num} · Unit {c.unit}</p>
         <h1>{classTitle(c)}</h1>
         {c.lesson?.summary && <p className="muted lede">{c.lesson.summary}</p>}
         {num === ASSYRIAN_FINAL_PERIOD.cls && <p className="muted lede"><strong>For the final,</strong> use {fmtSpan(ASSYRIAN_FINAL_PERIOD)} for the {ASSYRIAN_FINAL_PERIOD.name}.</p>}

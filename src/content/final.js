@@ -1,23 +1,12 @@
-// The final exam, from the finalized study guide (posted on Canvas Dec 10, 2026), the Final Exam
+// The final exam, from the final exam study guide, the Final Exam
 // assignment page, and the Class 24–27 slides. Tips are paraphrased; the guide's wording is not copied.
 
 export const FINAL_GUIDE = {
-  posted: '2026-12-10',
-  firstPosted: '2026-12-03',
-  status: 'The Class 27 slides say the finalized guide has no major changes from the Dec 3 version.',
-  changes: [
-    '“Free Officers of Egypt” was replaced by “Gamal Abdel Nasser.”',
-    'The essay theme “Orientalism and Euro-American colonialism” was replaced by “Legitimacy (political and religious).”'
-  ],
   logistics: [
-    ['When', 'Thursday, December 17, 4:00–6:00 pm'],
-    ['Where', 'UMMA Auditorium, the usual lecture room'],
     ['Bring', 'Pens or pencils: the exam is handwritten'],
     ['Time', 'About 80 minutes of work, with the full 120 minutes allowed'],
-    ['Accommodations', 'Extra time or a low-distraction room: use the sign-up link on the Final Exam assignment page on Canvas'],
-    ['Review', 'Thematic review in discussion section on Friday, December 11']
+    ['Accommodations', 'Extra time or a low-distraction room: use the sign-up link on the Final Exam assignment page on Canvas']
   ],
-  extraCredit: 'Optional extra credit worth up to 3 points on the final: go to an event advertised in class, take a photo of yourself there, and hand-write a 250–300 word reflection tying it to class themes. It is due when the exam starts. Details are on Canvas.',
   format: [
     ['True / false', '20 questions', 20],
     ['Multiple choice', '20 questions', 20],
@@ -45,7 +34,7 @@ export const FINAL_GUIDE = {
     'Two examples from different historical moments, ideally more than 100 years apart (some modern concepts work over a shorter span). Explain the commonalities, if there are any, and the differences in how the theme appears.',
     'Use terms from the Short ID section as your examples.',
     'Conclusion: state the main point of your comparison in 1–2 sentences, as its own short paragraph or at the end of example 2. If you are stuck, start with “These examples demonstrate how…”.',
-    'This structure comes from the instructors’ Dec 14 Canvas announcement, “thematic short essay clarification.”'
+    'This structure comes from the instructors’ “thematic short essay clarification” announcement on Canvas.'
   ]
 };
 

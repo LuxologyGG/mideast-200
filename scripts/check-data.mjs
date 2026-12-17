@@ -11,7 +11,7 @@ import {PLACES, QUIZ, SAME_AS} from '../src/content/places.js';
 import {GEO} from '../src/generated/geo.js';
 import {IDS_LATE, LATE_LESSONS, LATE_Q} from '../src/content/late.js';
 import {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GUIDE, FINAL_NAMES, FINAL_NEW, FINAL_ORDER, THEMES} from '../src/content/final.js';
-import {DAYS, FINAL_AT, FINAL_END, stepsFor} from '../src/content/plan.js';
+import {DAYS, stepsFor} from '../src/content/plan.js';
 import {REGION_COLS, REGION_ERAS, REGION_OF} from '../src/content/regions.js';
 import {films} from '../src/content/films.js';
 import {review1} from '../src/content/review1.js';
@@ -36,7 +36,7 @@ for (const n of Object.keys(LATE_LESSONS)) lessons[n] = LATE_LESSONS[n];
 for (let n = 1; n <= 27; n++) {
   const m = CLASS_META[n];
   if (!m) {fail(`Class ${n} missing from schedule`); continue;}
-  if (!/^2026-\d\d-\d\d$/.test(m.date) || !m.title) fail(`Class ${n} needs a date and title`);
+  if (!m.title) fail(`Class ${n} needs a title`);
   const L = lessons[n];
   if (m.status === 'posted') {
     if (!L || !L.beats.length) fail(`Class ${n} is posted but has no lesson`);
@@ -138,12 +138,10 @@ function checkReview(rows, source, dates) {
 checkReview([review1, review2, review3].flatMap(Object.entries), qs, false);
 checkReview(Object.entries(reviewPeriods), CHRONO_FINAL, true);
 
-// The final plan: seven days, every class exactly once, dates in order, before the exam.
+// The final plan: seven days, every class exactly once.
 if (DAYS.length !== 7) fail('The final plan must have 7 days');
 const planned = DAYS.flatMap(d => d.classes || []);
 for (let n = 1; n <= 27; n++) if (planned.filter(c => c === n).length !== 1) fail(`Class ${n} must appear exactly once in the final plan`);
-for (let i = 1; i < DAYS.length; i++) if (Date.parse(DAYS[i].start) < Date.parse(DAYS[i - 1].start)) fail(`Day ${DAYS[i].n} starts before day ${DAYS[i - 1].n}`);
-if (!(Date.parse(FINAL_AT) < Date.parse(FINAL_END)) || DAYS.some(d => Date.parse(d.start) >= Date.parse(FINAL_AT))) fail('Plan days must start before the exam');
 for (const d of DAYS) if (!stepsFor(d).length) fail(`Day ${d.n} has no steps`);
 
 // Text written for one student, or style slips, must not ship.
