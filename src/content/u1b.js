@@ -84,7 +84,7 @@ export const U1B = {
         ['🎁', 'Tribute had two forms: a tax paid in submission (often raw materials) and a ceremonial gift showing loyalty (often luxuries).'],
         ['🍷', 'Foreign envoys came every year for lavish parties, gifts and tours of the palace art.'],
         ['😮', 'The goal was awe, so that submitting became a habit.'],
-        ['🪨', 'Ashurnasirpal’s Banquet Stele records the inauguration of his new palace at Kalhu in the mid-800s BCE.']]},
+        ['🪨', 'In the mid-800s BCE, Ashurnasirpal II opened his new palace at Kalhu (Nimrud) in northern Iraq. His Banquet Stele counts 69,574 guests at the feast.']]},
       {h: 'The throne room reliefs', id: 'reliefs', p: [
         ['🧑‍🤝‍🧑', 'Palace reliefs showed diverse foreigners bringing exotic animals, precious metals and unfamiliar clothing.'],
         ['🙏', 'Behind the throne, the king appears beside the god Assur. Local gods were imagined as serving Assur.'],
@@ -161,7 +161,7 @@ export const U1B = {
       {h: 'Egypt conquers Kush (after 1550 BCE)', p: [
         ['⚔️', 'New Kingdom Egypt took over Nubia, building towns and temples, including at Sesebi and Soleb, and reaching Jebel Barkal.'],
         ['🖼️', 'Egypt’s top official for the region held the title “King’s Son of Kush.” A tomb painting of one, Huy, dates to Tutankhamun’s reign (about 1330 BCE).']]},
-      {h: 'Kush returns and rules Egypt (750–664 BCE)', id: 'kush', p: [
+      {h: 'Kush returns and rules Egypt (about 720–664 BCE)', id: 'kush', p: [
         ['🏆', 'King Piankhy (Piye) recorded his conquest of Egypt on a victory stele around 720 BCE. Kushite kings ruled Egypt as the 25th Dynasty.'],
         ['⚰️', 'Royal tombs at El-Kurru (850–650 BCE) and the painted tomb of Tanwetamani blend Kushite and Egyptian styles.'],
         ['🐏', 'At Jebel Barkal, the sacred mountain of Napata, King Taharqo (690–664 BCE) rebuilt the temple of a ram-headed Amun.'],

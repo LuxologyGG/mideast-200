@@ -510,10 +510,34 @@ details.ref[open] summary{margin-bottom:12px;color:var(--text)}
 .tile small{font-size:12px;color:var(--hi);display:flex;align-items:center;gap:4px}
 
 /* Classes */
+.class-library-mode{gap:10px;margin-bottom:24px}
+.class-mode-choice button{min-height:44px}
+.class-mode-choice button:focus-visible{outline-offset:-3px}
+.class-study-toolbar,.class-study-tools{gap:8px 12px}
+.class-study-tools .btn{min-height:44px}
 .unit-block{margin-bottom:34px}
 .unit-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;font-size:20px;margin-bottom:12px}
 .unit-h span{font:600 12.5px var(--body);color:var(--hi)}
 .unit-h small{font:13px var(--body);color:var(--muted);letter-spacing:0}
+.field-notes-actions{margin-bottom:12px}
+.field-notes-link{max-width:100%;white-space:normal}
+.field-notes-link svg{flex:none}
+.unit-study-player{max-width:860px;margin-bottom:16px}
+.class-film-overview{margin-bottom:14px}
+.class-film-overview h2{margin-bottom:4px}
+.class-film-overview p{margin:0}
+.class-film-only{max-width:860px}
+.class-film-study>.class-check-action{margin-top:16px}
+.class-guided{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:20px}
+.class-part-picker{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-bottom:10px}
+.class-part-picker label{flex:none;color:var(--muted);font-size:13px;font-weight:500}
+.class-part-picker select{flex:1 1 150px;width:auto;min-width:0;min-height:44px;max-width:100%;padding:8px 12px;background:var(--surface);font:inherit}
+.class-part-picker .btn{min-height:44px}
+@media (min-width:1260px){
+  .class-guided{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:24px}
+  .class-paired-notes .beat-body.has-media{grid-template-columns:1fr}
+  .class-paired-notes .beat{padding:22px}
+}
 .lib{display:flex;flex-direction:column;gap:8px}
 .lib-row{display:flex;align-items:center;gap:16px;padding:14px 18px;min-height:64px}
 .lib-row:hover{border-color:var(--line2)}
