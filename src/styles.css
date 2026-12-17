@@ -736,3 +736,6 @@ details.ref[open] summary{margin-bottom:12px;color:var(--text)}
 .exam-plan{margin-top:40px}
 .exam-plan>.eyebrow{margin-bottom:6px}
 @media (max-width:760px){.exam-cards{grid-template-columns:1fr}.exam-view .plan-grid{grid-template-columns:1fr}}
+.about .mode-head p{margin-bottom:14px}
+.about .mode-head .eyebrow{margin-bottom:12px}
+.exam-rest{margin-top:40px}

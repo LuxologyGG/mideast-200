@@ -69,7 +69,7 @@ function TermsCard({e}) {
   return <article className="panel card">
     <h3>Short IDs ({terms.length})</h3>
     <div className="chips">{terms.map(k => <a key={k} className="chip id" href={`#/ids?k=${k}`}>{IDS[k].name}{FINAL_NEW_SET.has(k) && <i className="dot-new"/>}<small>Class {IDS[k].cls}</small></a>)}</div>
-    {e.unit && <p className="muted small"><i className="dot-new"/> new since the unit exams</p>}
+    {terms.some(k => FINAL_NEW_SET.has(k)) && <p className="muted small"><i className="dot-new"/> new since the unit exams</p>}
   </article>;
 }
 
@@ -124,7 +124,7 @@ export function ExamView({k}) {
       <div className="stack"><Logistics e={e}/><Format e={e}/><PracticeCard e={e}/></div>
       <ClassesCard e={e}/>
     </div>
-    <div className="plan-grid exam-rest"><TermsCard e={e}/><PeriodsCard e={e}/></div>
     {isFinal && <div className="exam-plan"><p className="eyebrow">Seven-day plan</p><Plan/></div>}
+    <div className="plan-grid exam-rest"><TermsCard e={e}/><PeriodsCard e={e}/></div>
   </section>;
 }

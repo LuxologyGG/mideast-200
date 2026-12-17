@@ -162,7 +162,7 @@ function App() {
       <main className="main" id="main">
         <AnimatePresence mode="wait"><motion.div key={route.path.join('/') || 'plan'} {...pane}><Page route={route}/></motion.div></AnimatePresence>
         <footer className="foot">
-          <span>Unofficial study aid <span>·</span> not reviewed by the instructors <span>·</span> not a substitute for the readings, lectures or sections</span>
+          <span>Study aid <span>·</span> not a substitute for the readings, lectures or sections</span>
           <span><a href="#/about">About this site</a> <span>·</span> <a href="#/instructor">Instructor sign in</a> <span>·</span> Progress stays in this browser</span>
         </footer>
       </main>

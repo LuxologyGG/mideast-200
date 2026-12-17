@@ -77,7 +77,7 @@ export default function Plan() {
       const p = dayProgress(d, s);
       return <button key={d.n} className={`day ${d.n === dayN ? 'on' : ''} ${s?.done ? 'done' : ''}`} onClick={() => setPlanDay(d.n)} aria-current={d.n === dayN ? 'step' : undefined}>
         <span className="day-n">{s?.done ? <Check size={14}/> : `0${d.n}`}</span>
-        <span className="day-t"><b>{d.label}</b><small>{d.title}</small></span>
+        <span className="day-t"><b>{d.label.split(':')[0]}</b><small>{d.title}</small></span>
         <span className="day-bar"><motion.i initial={false} animate={{width: `${(s?.done ? 1 : p) * 100}%`}}/></span>
       </button>;
     })}</nav>
@@ -138,7 +138,7 @@ function PlanStep({ctx}) {
   const prog = useProgress();
   return <div className="plan-grid">
     <article className="panel card">
-      <p className="eyebrow">{day.label.split(':')[0]} · about {day.mins} minutes</p>
+      <p className="eyebrow">{day.label} · about {day.mins} minutes</p>
       <h2>{day.title}</h2>
       <p className="muted">{day.intro}</p>
       {classes.length > 0 && <div className="classlist">{classes.map(c => {
