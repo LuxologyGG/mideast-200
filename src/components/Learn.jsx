@@ -9,7 +9,7 @@ import {POP, T, pane, useKeys} from './Fx';
 
 export const finalIdsOf = n => FINAL_ORDER.filter(k => IDS[k].cls === n);
 
-export function BeatView({b, i, n}) {
+export function BeatView({b, i, n, children}) {
   const media = b.scene || b.img || b.map;
   const id = b.id && IDS[b.id];
   return <article className={`beat panel ${b.myth ? 'myth' : ''}`}>
@@ -17,6 +17,7 @@ export function BeatView({b, i, n}) {
       <span className="chip">{i + 1} / {n}</span>
       {id && <a className="chip id" href={`#/ids?k=${b.id}`}>Short ID: {id.name}</a>}
       {b.myth && <span className="chip myth"><Flame size={11}/> Myth-buster</span>}
+      {children}
     </div>
     <h2>{b.h}</h2>
     <div className={`beat-body ${media ? 'has-media' : ''}`}>
@@ -31,7 +32,7 @@ export function BeatView({b, i, n}) {
   </article>;
 }
 
-export function BeatFlow({cls, index, setIndex, onFinish, finishLabel = 'Check yourself', showTitle = true}) {
+export function BeatFlow({cls, index, setIndex, onFinish, finishLabel = 'Check yourself', showTitle = true, renderReview}) {
   const c = CLASSES[cls];
   const beats = c.lesson?.beats || [];
   const i = Math.max(0, Math.min(index || 0, beats.length - 1));
@@ -52,7 +53,7 @@ export function BeatFlow({cls, index, setIndex, onFinish, finishLabel = 'Check y
       </div>
     </div>
     <AnimatePresence mode="wait" initial={false}>
-      <motion.div key={`${cls}-${i}`} {...pane}><BeatView b={beats[i]} i={i} n={beats.length}/></motion.div>
+      <motion.div key={`${cls}-${i}`} {...pane}><BeatView b={beats[i]} i={i} n={beats.length}>{renderReview?.(cls, i)}</BeatView></motion.div>
     </AnimatePresence>
     <div className="learn-ctrl">
       <button className="btn ghost" onClick={() => goTo(i - 1)} disabled={i === 0}><ArrowLeft size={15}/> Previous</button>
@@ -63,7 +64,7 @@ export function BeatFlow({cls, index, setIndex, onFinish, finishLabel = 'Check y
 }
 
 // One screen per class: the summary, every part as a line you can open, the final terms, then a short check.
-export function Express({cls, onCheck}) {
+export function Express({cls, onCheck, renderReview}) {
   const c = CLASSES[cls];
   const beats = c.lesson?.beats || [];
   const [open, setOpen] = useState({});
@@ -85,6 +86,7 @@ export function Express({cls, onCheck}) {
     </div>
     <ol className="xp-list">{beats.map((b, j) => {
       const on = all || open[j];
+      const review = on && renderReview?.(cls, j);
       return <li key={j} className={on ? 'on' : ''}>
         <button className="xp-row" onClick={() => setOpen(o => ({...o, [j]: !o[j]}))} aria-expanded={!!on}>
           <span className="ic" aria-hidden>{b.p[0]?.[0]}</span>
@@ -96,6 +98,7 @@ export function Express({cls, onCheck}) {
         <AnimatePresence initial={false}>
           {on && <motion.ul className="points small-points" initial={{height: 0, opacity: 0}} animate={{height: 'auto', opacity: 1}} exit={{height: 0, opacity: 0}} transition={{duration: T.base}}>
             {b.p.map(([ic, tx], k) => <li key={k}><span className="ic" aria-hidden>{ic}</span><span>{tx}</span></li>)}
+            {review && <li>{review}</li>}
           </motion.ul>}
         </AnimatePresence>
       </li>;

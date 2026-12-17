@@ -4,7 +4,9 @@ import {AnimatePresence, motion} from 'motion/react';
 import {ArrowRight, Flame, RotateCcw, Sparkles} from 'lucide-react';
 import {qById} from '../content';
 import {getProgress, isWeak, markQuestion, shuffle} from '../lib/store';
+import {questionTarget} from '../lib/focus';
 import {POP, burst, pane, useKeys} from './Fx';
+import {ReviewAction} from './ReviewAction';
 
 export const isRight = (q, a) => a !== undefined && a !== null && a === q.answer;
 export const answerText = q => q.type === 'tf' ? (q.answer ? 'True' : 'False') : q.options[q.answer];
@@ -48,13 +50,16 @@ function keyPick(e, q, pick) {
   return false;
 }
 
-function Feedback({ok, q, missLine, onNext, label = 'Next question'}) {
+export function Feedback({ok, q, missLine, onNext, label = 'Next question'}) {
   const ref = useRef(null);
   useEffect(() => {ref.current?.focus({preventScroll: true});}, []);
   const ans = answerText(q);
   const why = q.why?.startsWith(ans) ? q.why : `Answer: ${ans}. ${q.why || ''}`;
   return <motion.div className={`feedback ${ok ? 'ok' : 'no'}`} initial={{opacity: 0, y: 6}} animate={{opacity: 1, y: 0}}>
-    <div><b>{ok ? 'Right.' : missLine}</b> <span>{ok ? q.why : why}</span></div>
+    <div>
+      <b>{ok ? 'Right.' : missLine}</b> <span>{ok ? q.why : why}</span>
+      {!ok && <div className="row wrap"><ReviewAction target={questionTarget(q.id)} compact/></div>}
+    </div>
     <button ref={ref} className="btn primary" onClick={onNext}>{label} <ArrowRight size={15}/></button>
   </motion.div>;
 }

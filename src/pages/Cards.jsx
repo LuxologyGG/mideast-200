@@ -5,8 +5,10 @@ import {ArrowLeft, ArrowRight, Repeat, RotateCcw, ThumbsUp} from 'lucide-react';
 import {CHRONO_FINAL, CLASSES, FINAL_NEW_SET, FINAL_ORDER, IDS} from '../content';
 import {rateCard, shuffle, useProgress} from '../lib/store';
 import {setQuery} from '../lib/router';
+import {idTarget, periodTarget} from '../lib/focus';
 import {span} from '../lib/chrono';
 import {RUBRIC, oneLine} from '../components/IdCard';
+import {ReviewAction} from '../components/ReviewAction';
 import {Bar, SOFT, useKeys} from '../components/Fx';
 
 const DECKS = [['terms', `Final terms (${FINAL_ORDER.length})`], ['new', `New terms (${FINAL_NEW_SET.size})`], ['periods', `Periods (${CHRONO_FINAL.length})`], ['due', 'Due now']];
@@ -57,6 +59,9 @@ export default function Cards({query}) {
           : <button className="btn primary" onClick={() => setFlip(true)}>Show answer <kbd>space</kbd></button>}
         <button className="btn ghost" onClick={() => move(1)}>Next <ArrowRight size={15}/></button>
       </div>
+      {flip && <div className="row wrap center">
+        <ReviewAction target={card.kind === 'term' ? idTarget(card.id) : periodTarget(card.id)} compact/>
+      </div>}
       <p className="muted small center">On a phone, swipe right to keep and left to repeat.</p>
     </>}
   </section>;

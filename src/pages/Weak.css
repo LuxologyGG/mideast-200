@@ -1,0 +1,98 @@
+.weak-body { scroll-margin-top: 18px; overflow-wrap: anywhere; }
+.weak-body:focus { outline: none; }
+.weak-page .weak-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(285px, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas: "first ranks" "follow ranks";
+  align-items: start;
+  gap: 16px;
+}
+.weak-first { grid-area: first; }
+.weak-follow { grid-area: follow; }
+.weak-ranks { grid-area: ranks; }
+.weak-page .weak-first {
+  border-color: var(--accent-line);
+  padding: clamp(18px, 2.3vw, 28px);
+  background: linear-gradient(110deg, var(--accent-soft), transparent 76%), var(--surface);
+}
+.weak-topic .weak-source { display: flex; align-items: center; gap: 16px; margin: 0 0 6px; }
+.weak-topic .weak-source a { display: inline-flex; align-items: center; gap: 2px; color: var(--hi); font-size: 13px; font-weight: 600; min-height: 28px; }
+.weak-source a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.weak-source .eyebrow { margin: 0; }
+.weak-topic h2, .weak-topic h3 { margin-bottom: 7px; }
+.weak-topic .weak-reason, .weak-hint { color: var(--muted); font-size: 13.5px; margin-bottom: 15px; }
+.weak-first .weak-reason { font-size: 15px; }
+.weak-actions .btn, .weak-page .weak-actions .review-action {
+  min-height: 44px;
+  white-space: normal;
+  font-size: 13px;
+  padding: 10px 13px;
+}
+.weak-actions svg { flex-shrink: 0; }
+.weak-prompts { margin-top: 8px; }
+.weak-prompts summary, .weak-page .weak-expand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  font-size: 13px;
+  color: var(--muted);
+  list-style: none;
+  cursor: pointer;
+}
+.weak-prompts summary::-webkit-details-marker { display: none; }
+.weak-prompts[open] summary svg, .weak-expand[aria-expanded=true] svg { transform: rotate(180deg); }
+.weak-prompts summary:hover, .weak-page .weak-expand:hover { color: var(--hi); }
+.weak-prompts ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.weak-prompts li+li { margin-top: 5px; }
+.weak-page .weak-more, .weak-page .weak-sets, .weak-page .weak-ranks { padding: 20px 22px 8px; }
+.weak-more > h2, .weak-sets h2, .weak-ranks h2 { font-size: 19px; margin-bottom: 12px; }
+.weak-more .weak-topic { padding: 14px 0; border-top: 1px solid var(--line); }
+.weak-page .weak-expand { justify-content: center; width: 100%; min-height: 48px; color: var(--hi); border-top: 1px solid var(--line); }
+.weak-hint { margin-top: -4px; margin-bottom: 12px; }
+.weak-ranks .weak-class {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 24px 1fr 16px;
+  gap: 10px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 14px 0;
+  font-size: 14px;
+  text-align: left;
+}
+.weak-class b { font-size: 13px; font-weight: 600; color: var(--hi); }
+.weak-class-name { display: block; margin-top: 2px; line-height: 1.4; }
+.weak-class small { display: block; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+.weak-class svg { color: var(--muted); }
+.weak-position { display: grid; place-items: center; height: 26px; border-radius: 7px; font-size: 13px; color: var(--muted); background: var(--surface2); }
+.weak-class:hover .weak-class-name, .weak-class[aria-pressed=true] .weak-class-name, .weak-class[aria-pressed=true] svg { color: var(--hi); }
+.weak-class[aria-pressed=true] .weak-position { background: var(--accent); color: var(--accent-ink); }
+.weak-set {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 15px 0;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  font-size: 13.5px;
+}
+.weak-set b { margin-left: auto; font-weight: 500; color: var(--muted); text-align: right; }
+.weak-set svg { color: var(--hi); flex-shrink: 0; }
+.weak-set:hover span { color: var(--hi); }
+.weak-practice > .back { min-height: 40px; margin-bottom: 8px; }
+.weak-practice > .row { margin-top: 12px; }
+.weak-dates input { margin: 6px 0 10px; }
+.weak-dates .feedback { margin-bottom: 18px; }
+@media (max-width: 1000px) {
+  .weak-page .weak-grid { grid-template-columns: 1fr; grid-template-areas: "first" "ranks" "follow"; grid-template-rows: auto; }
+}
+@media (max-width: 580px) {
+  .weak-body { scroll-margin-top: 86px; }
+  .weak-page .weak-more, .weak-page .weak-sets, .weak-page .weak-ranks { padding: 17px 16px 5px; }
+  .weak-actions .btn { flex: 1 1 auto; }
+  .weak-prompts summary { min-height: 44px; }
+  .weak-page .weak-set { gap: 7px; }
+}

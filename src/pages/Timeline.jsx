@@ -6,8 +6,10 @@ import {CHRONO_FINAL, CLASSES, FINAL_NEW_SET, FINAL_ORDER, IDS} from '../content
 import {REGION_COLS, REGION_ERAS, REGION_OF} from '../content/regions';
 import {isWeak, markChrono, shuffle, useProgress} from '../lib/store';
 import {setQuery} from '../lib/router';
+import {periodTarget} from '../lib/focus';
 import {RULE, gradeRange, span} from '../lib/chrono';
 import {EASE, POP, burst, celebrate, pane} from '../components/Fx';
+import {ReviewAction} from '../components/ReviewAction';
 
 const sorted = [...CHRONO_FINAL].sort((a, b) => a.start - b.start || a.end - b.end);
 // More room for the crowded CE side: BCE takes 40% of the axis, CE 60%.
@@ -51,7 +53,9 @@ function Explore({focus}) {
           </span>
         </button>
         <AnimatePresence initial={false}>{isOn && <motion.div className="tl-more" initial={{height: 0, opacity: 0}} animate={{height: 'auto', opacity: 1}} exit={{height: 0, opacity: 0}}>
-          <p>{p.hook}</p><a className="chip link" href={`#/class/${p.cls}`}>Class {p.cls}: {CLASSES[p.cls].title}</a>
+          <p>{p.hook}</p>
+          <ReviewAction target={periodTarget(p.id)} compact/>
+          <a className="chip link" href={`#/class/${p.cls}`}>Class {p.cls}: {CLASSES[p.cls].title}</a>
         </motion.div>}</AnimatePresence>
       </li>;
     })}</ol>
@@ -64,16 +68,24 @@ function TypeDates() {
   const [checked, setChecked] = useState(false);
   const res = Object.fromEntries(set.map(p => [p.id, gradeRange(p, vals[p.id])]));
   const pts = set.reduce((a, p) => a + res[p.id].pts, 0);
-  const check = () => {set.forEach(p => markChrono(p.id, res[p.id].ok)); setChecked(true); if (pts === set.length * 2) celebrate();};
+  const check = () => {
+    // Blanks cost points but say nothing about which periods need review.
+    for (const p of set) if (vals[p.id]?.trim()) markChrono(p.id, res[p.id].ok);
+    setChecked(true);
+    if (pts === set.length * 2) celebrate();
+  };
   const again = all => {setSet(all ? sorted : shuffle(CHRONO_FINAL).slice(0, 10)); setVals({}); setChecked(false);};
   return <div className="stack">
     <div className="drill-top"><p className="eyebrow">{set.length === 10 ? '10 periods, like the exam' : 'All 19 periods'} · 2 points each</p>
       <div className="row"><button className="btn ghost small" onClick={() => again(false)}><Shuffle size={14}/> 10 random</button><button className="btn ghost small" onClick={() => again(true)}>All 19</button></div></div>
-    <div className="panel chrono-list">{set.map(p => <label key={p.id} className={`chrono-row ${checked ? (res[p.id].ok ? 'ok' : 'no') : ''}`}>
-      <b>{p.name}</b>
-      <input value={vals[p.id] || ''} onChange={e => setVals(v => ({...v, [p.id]: e.target.value}))} disabled={checked} placeholder={p.start < 0 ? 'e.g. 2600–2100 BCE' : 'e.g. 1500–1750'} autoComplete="off" spellCheck={false}/>
-      {checked && <span className="chrono-ans"><b>{span(p)}</b> {res[p.id].pts}/2 · {p.hook}</span>}
-    </label>)}</div>
+    <div className="panel chrono-list">{set.map(p => <div key={p.id} className={`chrono-row ${checked ? (res[p.id].ok ? 'ok' : 'no') : ''}`}>
+      <label htmlFor={`dates-${p.id}`}><b>{p.name}</b></label>
+      <input id={`dates-${p.id}`} value={vals[p.id] || ''} onChange={e => setVals(v => ({...v, [p.id]: e.target.value}))} disabled={checked} placeholder={p.start < 0 ? 'e.g. 2600–2100 BCE' : 'e.g. 1500–1750'} autoComplete="off" spellCheck={false}/>
+      {checked && <div className="chrono-ans row wrap">
+        <span><b>{span(p)}</b> {res[p.id].pts}/2 · {p.hook}</span>
+        {!res[p.id].ok && vals[p.id]?.trim() && <ReviewAction target={periodTarget(p.id)} compact/>}
+      </div>}
+    </div>)}</div>
     <div className="row wrap">{!checked ? <button className="btn primary" onClick={check}>Check my dates</button>
       : <><b className="score-inline">{pts}/{set.length * 2} points</b><button className="btn primary" onClick={() => again(set.length !== 10)}><RotateCcw size={14}/> New set</button></>}</div>
   </div>;

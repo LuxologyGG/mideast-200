@@ -13,6 +13,10 @@ import {IDS_LATE, LATE_LESSONS, LATE_Q} from '../src/content/late.js';
 import {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GUIDE, FINAL_NAMES, FINAL_NEW, FINAL_ORDER, THEMES} from '../src/content/final.js';
 import {DAYS, FINAL_AT, FINAL_END, stepsFor} from '../src/content/plan.js';
 import {REGION_COLS, REGION_ERAS, REGION_OF} from '../src/content/regions.js';
+import {films} from '../src/content/films.js';
+import {review1} from '../src/content/review1.js';
+import {review2} from '../src/content/review2.js';
+import {review3, reviewPeriods} from '../src/content/review3.js';
 
 const errors = [];
 const fail = m => errors.push(m);
@@ -97,6 +101,42 @@ if (QUIZ.length !== 30) fail('Map Quiz must have 30 locations');
 for (const q of QUIZ) if (!GEO.quiz[q.id]) fail(`Map Quiz location ${q.id} has no map position`);
 for (const s of SECTION_META) for (const c of s.classes) if (!CLASS_META[c]) fail(`Section ${s.n} links unknown class ${c}`);
 for (const u of UNITS) if (!TESTS[u.test]) fail(`Unit ${u.n} test missing`);
+
+// A review link must land on a real lesson part and, if supplied, a scene
+// from the same class. A period can also stand alone on its dates and hook.
+const clips = new Map();
+const validPart = (cls, beat) => Number.isInteger(beat) && !!lessons[cls]?.beats[beat];
+for (const film of Object.values(films)) {
+  const unit = UNITS.find(u => u.n === film.unit);
+  for (const c of film.chapters) {
+    if (clips.has(c.key)) fail(`Duplicate chapter ${c.key}`);
+    if (!FINAL_ORDER.includes(c.key) || IDS[c.key]?.cls !== c.class) fail(`Chapter ${c.key} does not match its short ID`);
+    if (!unit || c.class < unit.classes[0] || c.class > unit.classes[1] ||
+        !validPart(c.class, c.beat) || !(c.start >= 0 && c.start < c.end && c.end <= film.seconds))
+      fail(`Invalid chapter ${c.key} in Unit ${film.unit}`);
+    clips.set(c.key, c);
+  }
+}
+for (const key of FINAL_ORDER) if (!clips.has(key)) fail(`Missing chapter for ${key}`);
+
+function checkReview(rows, source, dates) {
+  const links = new Map();
+  for (const [id, row] of rows) {
+    if (links.has(id)) fail(`Duplicate review for ${id}`);
+    if (!source.some(item => item.id === id)) fail(`Unknown review target ${id}`);
+    links.set(id, row);
+  }
+  for (const {id, cls} of source) {
+    const row = links.get(id);
+    if (!Array.isArray(row) || row.length !== (dates ? 2 : 3)) {fail(`Missing or malformed review for ${id}`); continue;}
+    const [beat, key, label] = row;
+    if (!(dates && beat === null) && !validPart(cls, beat)) fail(`${id}: invalid Class ${cls} lesson part`);
+    if (key !== null && clips.get(key)?.class !== cls) fail(`${id}: invalid Class ${cls} chapter ${key}`);
+    if (!dates && (typeof label !== 'string' || !label.trim())) fail(`${id}: empty review topic`);
+  }
+}
+checkReview([review1, review2, review3].flatMap(Object.entries), qs, false);
+checkReview(Object.entries(reviewPeriods), CHRONO_FINAL, true);
 
 // The final plan: seven days, every class exactly once, dates in order, before the exam.
 if (DAYS.length !== 7) fail('The final plan must have 7 days');

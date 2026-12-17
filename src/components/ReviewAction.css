@@ -1,0 +1,69 @@
+.btn.review-action {max-width:100%; white-space:normal; line-height:1.35}
+.btn.review-action svg {flex:none}
+.btn.review-action .review-trigger-copy {color:inherit}
+.btn.review-action:not(.primary) {color:var(--hi); background:var(--accent-soft); border-color:var(--accent-line)}
+.btn.review-action:not(.primary):hover {background:var(--surface3)}
+@media (pointer:coarse) {.btn.review-action.small {min-height:44px}}
+
+html:has(.review-dialog[open]) {overflow:hidden}
+.review-dialog {
+  width:min(680px,calc(100% - 24px)); max-width:none; max-height:92vh;
+  max-height:calc(100dvh - 32px); margin:auto; padding:0;
+  border:1px solid var(--line2); border-radius:18px; overflow:hidden;
+  background:var(--bg); color:var(--text); box-shadow:var(--shadow);
+  overscroll-behavior:contain; overflow-wrap:anywhere;
+}
+.review-dialog[open] {display:flex; flex-direction:column}
+.review-dialog::backdrop {background:#020611bd}
+.review-head {
+  display:flex; justify-content:space-between; align-items:center; gap:12px;
+  padding:18px 18px 18px 24px; border-bottom:1px solid var(--line); flex:none;
+}
+.review-head .eyebrow {margin:0 0 6px}
+.review-head h2 {margin:0; font-size:clamp(18px,2vw,23px); line-height:1.2}
+.review-head .icon-btn {flex:none; width:44px; height:44px}
+.review-body {
+  display:flex; flex-direction:column; gap:20px;
+  padding:20px; overflow:auto; overscroll-behavior:contain;
+}
+.review-body > * {flex:none}
+.review-notes {display:grid; gap:15px}
+.review-period {border-left:3px solid var(--gold); padding:3px 0 3px 15px}
+.review-period strong {font:500 20px var(--display); color:var(--hi)}
+.review-period p {margin:4px 0 0}
+.review-dialog .beat {padding:18px}
+.review-dialog .beat h2 {font-size:21px; margin-bottom:16px}
+.review-dialog .beat-body.has-media {grid-template-columns:1fr}
+.review-dialog .beat-tags {margin-bottom:10px}
+/* The in-place ID explanation stays available below the notes. */
+.review-dialog .beat-tags .chip.id {display:none}
+.review-dialog .points li {font-size:14.5px; gap:10px}
+.review-dialog .points .ic {width:30px; height:30px; font-size:15px}
+.review-dialog .vis-tl {height:auto;display:flex;flex-direction:column;gap:9px;margin:20px 0 0;padding-left:12px;border-left:2px solid var(--accent-line)}
+.review-dialog .vis-tl-line, .review-dialog .vis-tl-ev i {display:none}
+.review-dialog .vis-tl-ev, .review-dialog .vis-tl-ev.down {position:static; width:auto; translate:none; flex-direction:row; align-items:baseline; gap:10px; text-align:left}
+.review-dialog .vis-tl-ev b, .review-dialog .vis-tl-ev.down b {position:static; translate:none; flex:none; margin:0}
+.review-dialog .vis-tl-ev span, .review-dialog .vis-tl-ev.down span {margin:0; font-size:14px}
+@media (min-width:980px) {
+  .review-dialog.paired {width:min(1110px,calc(100% - 64px))}
+  .review-dialog.paired .review-body {display:grid; grid-template-columns:1.15fr 1fr; align-items:start}
+  .review-dialog.paired .idmodel-grid {grid-template-columns:1fr}
+}
+@media (min-width:980px) and (min-height:710px) {
+  .review-dialog.paired .study-player:not(:fullscreen) {position:sticky; top:0}
+}
+@media (max-width:560px) {
+  .review-dialog {width:calc(100% - 16px); border-radius:14px}
+  .review-head {padding:12px 10px 12px 14px}
+  .review-body {padding:10px; gap:14px}
+  .review-dialog .beat {padding:14px}
+  .review-dialog .points li {font-size:14px}
+}
+@media (orientation:landscape) and (max-height:550px) {
+  .review-dialog {max-height:calc(100dvh - 12px)}
+  .review-head {padding:6px 12px}
+  .review-head .eyebrow {display:none}
+  .review-head h2 {font-size:17px}
+  .review-body {padding:8px}
+  .review-dialog .study-player:not(:fullscreen) .sp-screen {max-height:max(130px,calc(100dvh - 182px))}
+}

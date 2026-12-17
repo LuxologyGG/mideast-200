@@ -6,6 +6,7 @@ import {CHRONO_FINAL, FINAL_ORDER, search} from './content';
 import {DAYS} from './content/plan';
 import {useRoute} from './lib/router';
 import {initialTheme, isWeak, saveTheme, useProgress} from './lib/store';
+import {focusFor} from './lib/focus';
 import {Bar, pane, useUntil} from './components/Fx';
 import {Khatam} from './components/Motif';
 import Plan from './pages/Plan';
@@ -33,7 +34,7 @@ const NAV = [
 ];
 const sectionOf = a => a === 'class' ? 'classes' : (a || '');
 
-function navMeta(id, prog) {
+function navMeta(id, prog, weakCount) {
   const now = Date.now();
   switch (id) {
     case '': return `${DAYS.filter(d => prog.plan?.days?.[d.n]?.done).length}/7`;
@@ -43,7 +44,7 @@ function navMeta(id, prog) {
     case 'cards': {const due = Object.values(prog.cards).filter(c => c.due <= now).length; return due ? `${due} due` : '';}
     case 'essay': return `${Object.keys(prog.essays || {}).length}/10`;
     case 'exam': return prog.tests?.final?.best !== undefined ? `${prog.tests.final.best}%` : '';
-    case 'weak': {const n = Object.values(prog.q).filter(isWeak).length; return n ? String(n) : '';}
+    case 'weak': return weakCount ? String(weakCount) : '';
     default: return '';
   }
 }
@@ -95,6 +96,7 @@ function SearchDialog({onClose}) {
 function App() {
   const route = useRoute();
   const prog = useProgress();
+  const weakCount = useMemo(() => focusFor(prog).itemCount, [prog.q, prog.ids, prog.chrono]);
   const [theme, setTheme] = useState(initialTheme);
   const [searching, setSearching] = useState(false);
   const until = useUntil();
@@ -128,7 +130,7 @@ function App() {
       <div className="side-course"><span className="eyebrow">University of Michigan · Fall 2026</span><p>All 27 classes <span>/</span> one final</p></div>
       <nav className="nav" aria-label="Study modes">{NAV.map(({id, label, icon: Icon}) => {
         const on = sec === id;
-        const meta = navMeta(id, prog);
+        const meta = navMeta(id, prog, weakCount);
         return <a key={id || 'plan'} href={`#/${id}`} className={on ? 'on' : ''} aria-current={on ? 'page' : undefined}>
           <Icon size={17}/><span>{label}</span>{meta && <small>{meta}</small>}
           {on && <motion.i className="nav-ind" layoutId="nav-ind" transition={{type: 'spring', stiffness: 350, damping: 35}}/>}

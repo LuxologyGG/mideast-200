@@ -5,7 +5,9 @@ import {Check, Clock3, Flag, RotateCcw} from 'lucide-react';
 import {CHRONO_FINAL, CLASSES, FINAL_ORDER, IDS, QUESTIONS, THEMES, qById, themeByKey} from '../content';
 import {markChrono, markQuestion, saveTest, scoreId, shuffle} from '../lib/store';
 import {RULE, gradeRange, span} from '../lib/chrono';
+import {idTarget, periodTarget, questionTarget} from '../lib/focus';
 import {Question, answerText, isRight} from './Quiz';
+import {ReviewAction} from './ReviewAction';
 import {IdModel, RUBRIC} from './IdCard';
 import {EssayBox, SelfCheck, ThemeHelp, words} from './EssayBits';
 import {Bar, Ticker, celebrate, clock, pane, useTicker} from './Fx';
@@ -107,9 +109,17 @@ function scoreOf(t) {
   return {tf, mc, chPts, chMax: t.chrono.length * 2, idPts, idMax: t.need * 5};
 }
 
+// A blank earns no exam credit, but gives us no evidence about mastery.
+const attempted = (t, id) => t.answers[id] != null;
+const enteredDate = (t, pid) => !!t.dates[pid]?.trim();
+
 export function finishTest(t, key) {
-  [...t.tf, ...t.mc].forEach(id => markQuestion(id, isRight(qById[id], t.answers[id])));
-  t.chrono.forEach(pid => markChrono(pid, gradeRange(CHRONO_FINAL.find(p => p.id === pid), t.dates[pid]).ok));
+  for (const id of [...t.tf, ...t.mc]) {
+    if (attempted(t, id)) markQuestion(id, isRight(qById[id], t.answers[id]));
+  }
+  for (const pid of t.chrono) {
+    if (enteredDate(t, pid)) markChrono(pid, gradeRange(CHRONO_FINAL.find(p => p.id === pid), t.dates[pid]).ok);
+  }
   const s = scoreOf(t);
   const auto = s.tf + s.mc + s.chPts, max = t.tf.length + t.mc.length + s.chMax;
   saveTest(key, {pct: Math.round(auto / Math.max(1, max) * 100), tf: s.tf, mc: s.mc, ch: s.chPts, at: Date.now()});
@@ -125,11 +135,18 @@ export function TestResults({t, save, onNext, onAgain, nextLabel = 'Next'}) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const byClass = useMemo(() => {
     const m = {};
-    [...t.tf, ...t.mc].forEach(id => {const q = qById[id]; m[q.cls] = m[q.cls] || {r: 0, n: 0}; m[q.cls].n++; if (isRight(q, t.answers[id])) m[q.cls].r++;});
+    for (const id of [...t.tf, ...t.mc]) {
+      if (!attempted(t, id)) continue;
+      const q = qById[id];
+      const row = m[q.cls] ||= {r: 0, n: 0};
+      row.n++;
+      if (isRight(q, t.answers[id])) row.r++;
+    }
     return Object.entries(m).filter(([, v]) => v.r < v.n).sort((a, b) => a[1].r / a[1].n - b[1].r / b[1].n).slice(0, 6);
   }, [t]);
   const missQ = [...t.tf, ...t.mc].filter(id => !isRight(qById[id], t.answers[id]));
   const missC = t.chrono.filter(pid => !gradeRange(CHRONO_FINAL.find(p => p.id === pid), t.dates[pid]).ok);
+  const skipped = missQ.some(id => !attempted(t, id)) || missC.some(pid => !enteredDate(t, pid));
   const setScore = (id, k, v) => save({...t, scores: {...t.scores, [id]: {...(t.scores[id] || {}), [k]: v}}});
   const mins = t.endedAt ? Math.round((t.endedAt - t.started) / 60000) : null;
   return <motion.div className="stack" ref={ref} {...pane}>
@@ -146,8 +163,23 @@ export function TestResults({t, save, onNext, onAgain, nextLabel = 'Next'}) {
     <article className="panel card">
       <h3>Every miss</h3>
       {!missQ.length && !missC.length && <p className="muted">No misses on the parts graded automatically.</p>}
-      {missQ.map(id => {const q = qById[id]; const ans = answerText(q); return <div key={id} className="miss"><b>{q.prompt}</b><span>{q.why?.startsWith(ans) ? q.why : `Answer: ${ans}. ${q.why || ''}`} <a href={`#/class/${q.cls}`}>Class {q.cls}</a></span></div>;})}
-      {missC.map(pid => {const p = CHRONO_FINAL.find(x => x.id === pid); return <div key={pid} className="miss"><b>{p.name}: {span(p)}</b><span>You wrote {t.dates[pid] || 'nothing'}. {p.hook}</span></div>;})}
+      {skipped && <p className="muted small">Skipped items earn zero points and stay out of your weak spots.</p>}
+      {missQ.map(id => {
+        const q = qById[id], ans = answerText(q);
+        return <div key={id} className="miss">
+          <b>{!attempted(t, id) && 'Skipped · '}{q.prompt}</b>
+          <span>{q.why?.startsWith(ans) ? q.why : `Answer: ${ans}. ${q.why || ''}`} <a href={`#/class/${q.cls}`}>Class {q.cls}</a></span>
+          <div className="row wrap"><ReviewAction target={questionTarget(id)} compact/></div>
+        </div>;
+      })}
+      {missC.map(pid => {
+        const p = CHRONO_FINAL.find(x => x.id === pid);
+        return <div key={pid} className="miss">
+          <b>{!enteredDate(t, pid) && 'Skipped · '}{p.name} · {span(p)}</b>
+          <span>{enteredDate(t, pid) && `You wrote ${t.dates[pid]}. `}{p.hook}</span>
+          <div className="row wrap"><ReviewAction target={periodTarget(pid)} compact/></div>
+        </div>;
+      })}
     </article>
     {t.picked.length > 0 && <article className="panel card">
       <h3>Score your short IDs</h3>
@@ -159,6 +191,7 @@ export function TestResults({t, save, onNext, onAgain, nextLabel = 'Next'}) {
         <div className="rubric">{RUBRIC.map(r => <div key={r.key}><span>{r.label(IDS[id])}</span><div className="seg">{Array.from({length: r.pts + 1}).map((_, n) => <button key={n} className={t.scores[id]?.[r.key] === n ? 'on' : ''} onClick={() => setScore(id, r.key, n)}>{n}</button>)}</div></div>)}
           <b>{RUBRIC.reduce((a, r) => a + (t.scores[id]?.[r.key] || 0), 0)}/5</b>
           <button className="btn ghost small" onClick={() => scoreId(id, RUBRIC.reduce((a, r) => a + (t.scores[id]?.[r.key] || 0), 0))}>Save to my ID scores</button>
+          <ReviewAction target={idTarget(id)} compact/>
         </div>
       </div>)}
     </article>}

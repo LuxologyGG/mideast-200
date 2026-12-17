@@ -6,11 +6,11 @@ import './StudyPlayer.css';
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const frame = 1 / 30;
 
-export function StudyPlayer({unit, classNumber, guided = false, onChapter, onFinish}) {
+export function StudyPlayer({unit, classNumber, clip, guided = false, onChapter, onFinish}) {
   const film = films[unit];
-  const clips = classClips[classNumber];
+  const clips = useMemo(() => clip ? [clip] : classClips[classNumber], [classNumber, clip]);
   const scoped = !!clips?.length;
-  return <Player key={unit + '-' + classNumber} film={film} chapters={scoped ? clips : film.chapters}
+  return <Player key={clip?.key ?? unit + '-' + classNumber} film={film} chapters={scoped ? clips : film.chapters}
     guided={guided && scoped} onChapter={onChapter} onFinish={onFinish}/>;
 }
 

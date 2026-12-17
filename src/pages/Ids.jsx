@@ -5,7 +5,9 @@ import {BookOpen, ChevronDown, PenLine, Shuffle} from 'lucide-react';
 import {CLASSES, FINAL_NEW_SET, FINAL_ORDER, IDS} from '../content';
 import {shuffle, useProgress} from '../lib/store';
 import {setQuery} from '../lib/router';
+import {idTarget} from '../lib/focus';
 import {IdWriter, RUBRIC, Src, oneLine} from '../components/IdCard';
+import {ReviewAction} from '../components/ReviewAction';
 import {T, pane} from '../components/Fx';
 
 const FILTERS = [['all', `All ${FINAL_ORDER.length}`], ['new', `New ${FINAL_NEW_SET.size}`], ['todo', 'To practice'], ['u1', 'Unit 1'], ['u2', 'Unit 2'], ['u3', 'Unit 3']];
@@ -66,7 +68,11 @@ function Learn({list, open}) {
         </button>
         <AnimatePresence initial={false}>{isOn && <motion.div className="idmodel-grid" initial={{height: 0, opacity: 0}} animate={{height: 'auto', opacity: 1}} exit={{height: 0, opacity: 0}} transition={{duration: T.base}}>
           {RUBRIC.map(r => <p key={r.key}><b>{r.label(t)}<small>{r.pts} {r.pts === 1 ? 'pt' : 'pts'}</small></b>{t[r.key]}</p>)}
-          <div className="row wrap"><Src src={t.src}/><button className="btn ghost small" onClick={() => setQuery({mode: 'practice', k})}><PenLine size={13}/> Write this one</button></div>
+          <div className="row wrap">
+            <Src src={t.src}/>
+            <ReviewAction target={idTarget(k)} compact/>
+            <button className="btn ghost small" onClick={() => setQuery({mode: 'practice', k})}><PenLine size={13}/> Write this one</button>
+          </div>
         </motion.div>}</AnimatePresence>
       </div>;
     })}</div>
@@ -88,7 +94,11 @@ function Practice({list}) {
   return <div className="stack">
     <div className="drill-top"><p className="eyebrow">Term {(i % order.length) + 1} of {order.length} · {done} scored this session</p>
       <button className="btn ghost small" onClick={() => {setOrder(shuffle(list)); setI(0);}}><Shuffle size={14}/> Shuffle</button></div>
-    <AnimatePresence mode="wait"><motion.div key={id + i} {...pane}><IdWriter id={id} onScored={() => setDone(d => d + 1)} onNext={() => setI(x => x + 1)}/></motion.div></AnimatePresence>
+    <AnimatePresence mode="wait"><motion.div key={id + i} {...pane}>
+      <IdWriter id={id} onScored={() => setDone(d => d + 1)} onNext={() => setI(x => x + 1)}>
+        <ReviewAction target={idTarget(id)} compact/>
+      </IdWriter>
+    </motion.div></AnimatePresence>
     <div className="row end"><button className="btn ghost" onClick={() => setI(x => x + 1)}>Skip</button></div>
   </div>;
 }

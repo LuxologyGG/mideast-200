@@ -47,7 +47,7 @@ export function IdChips({ids, onPick}) {
   })}</div>;
 }
 
-export function IdWriter({id, onScored, onNext, compact = false}) {
+export function IdWriter({id, onScored, onNext, compact = false, children}) {
   const t = IDS[id];
   const prog = useProgress();
   const [txt, setTxt] = useState('');
@@ -83,6 +83,7 @@ export function IdWriter({id, onScored, onNext, compact = false}) {
           <button className="btn primary" onClick={() => {scoreId(id, score); setSaved(true); onScored?.(score);}} disabled={saved}>{saved ? <><Check size={15}/> Saved</> : 'Save score'}</button>
           {saved && onNext && <button className="btn secondary" onClick={onNext}>Next term</button>}
           <button className="btn ghost" onClick={reset}><RotateCcw size={14}/> Try again</button>
+          {children}
         </div>
         <Src src={t.src}/>
       </motion.div>}

@@ -4,10 +4,13 @@ import {AnimatePresence, motion} from 'motion/react';
 import {ArrowLeft, ArrowRight, CalendarClock, Check, Clock3, RotateCcw, Sparkles} from 'lucide-react';
 import {CHRONO_FINAL, CLASSES, COMMON_MISTAKES, FINAL_GUIDE, FINAL_NEW_SET, FINAL_ORDER, IDS, QUESTIONS, THEMES, fmtDate, qById, themeByKey} from '../content';
 import {DAYS, dayByN, currentDay, stepsFor} from '../content/plan';
+import {classClips} from '../content/films';
 import {blankDay, getProgress, isWeak, markChrono, markQuestion, markRead, passCheck, resetDay, setPlanDay, shuffle, updateDay, useProgress} from '../lib/store';
 import {RULE, gradeRange, span} from '../lib/chrono';
+import {focusFor, idTarget, periodTarget, questionTarget} from '../lib/focus';
 import {BeatFlow, Express, finalIdsOf} from '../components/Learn';
-import {CheckSet, Question, StreakDrill, answerText, isRight, weakIds} from '../components/Quiz';
+import {CheckSet, Feedback, Question, StreakDrill, answerText, isRight, weakIds} from '../components/Quiz';
+import {ReviewAction} from '../components/ReviewAction';
 import {IdChips, IdWriter, oneLine} from '../components/IdCard';
 import {TestIntro, TestResults, TestRun, buildTest, finishTest} from '../components/Exam';
 import {EssayBox, ThemeHelp, words} from '../components/EssayBits';
@@ -16,6 +19,9 @@ import {DayTiles} from '../components/Motif';
 
 const periodsOf = classes => CHRONO_FINAL.filter(p => classes.includes(p.cls));
 const sortedPeriods = [...CHRONO_FINAL].sort((a, b) => a.start - b.start);
+const latestIdScore = rec => rec?.score ?? rec?.best;
+const lowIds = ids => FINAL_ORDER.filter(k => latestIdScore(ids[k]) < 4)
+  .sort((a, b) => latestIdScore(ids[a]) - latestIdScore(ids[b]));
 
 function stepDone(cur, ds) {
   switch (cur.kind) {
@@ -111,6 +117,21 @@ export default function Plan() {
 }
 
 /* ---------- Plan ---------- */
+function SuggestedReview({showLink = true}) {
+  const prog = useProgress();
+  const topic = focusFor(prog).topics[0];
+  if (!topic) return null;
+  return <section className="glance" aria-label="Suggested review">
+    <p className="eyebrow">Suggested review · Class {topic.cls}</p>
+    <b>{topic.label}</b>
+    <p className="muted small">{topic.reason}</p>
+    <div className="row wrap">
+      <ReviewAction target={topic} compact/>
+      {showLink && <a className="btn ghost small" href="#/weak">See weak spots <ArrowRight size={14}/></a>}
+    </div>
+  </section>;
+}
+
 function PlanStep({ctx}) {
   const {day, next, ds, dayN} = ctx;
   const classes = day.classes || [];
@@ -133,7 +154,7 @@ function PlanStep({ctx}) {
       {day.kind === 'full' && <FormatTable/>}
       {day.kind === 'weak' && <ul className="tips">
         <li>{weakIds().length} missed questions waiting to be cleared</li>
-        <li>{FINAL_ORDER.filter(k => (prog.ids[k]?.best ?? -1) < 4).length} final terms you have not scored 4 or 5 on yet</li>
+        <li>{FINAL_ORDER.filter(k => (latestIdScore(prog.ids[k]) ?? -1) < 4).length} short IDs untried or last scored below 4/5</li>
         <li>{CHRONO_FINAL.filter(p => !prog.chrono[p.id] || isWeak(prog.chrono[p.id])).length} periods you have missed or not tried</li>
       </ul>}
       <div className="row wrap">
@@ -142,6 +163,7 @@ function PlanStep({ctx}) {
       </div>
     </article>
     <article className="panel card">
+      <SuggestedReview/>
       {dayN === 1 && <div className="glance">
         <p className="eyebrow"><CalendarClock size={12}/> The final at a glance</p>
         <dl>{FINAL_GUIDE.logistics.slice(0, 4).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -161,13 +183,23 @@ function FormatTable() {
 }
 
 /* ---------- Learn (full lesson) ---------- */
+function lessonClips(cls, index) {
+  const clips = classClips[cls]?.filter(c => c.beat === index);
+  if (!clips?.length) return null;
+  if (clips.length === 1) return <ReviewAction target={idTarget(clips[0].key)} compact/>;
+  return <div className="stack">{clips.map(c => <div key={c.key} className="row wrap" role="group" aria-label={c.title}>
+    <span className="small muted">{c.title}</span>
+    <ReviewAction target={idTarget(c.key)} compact/>
+  </div>)}</div>;
+}
+
 function LearnStep({ctx, cls}) {
   const {ds, setDS, next} = ctx;
   const beats = CLASSES[cls].lesson?.beats || [];
   const bi = ds.beat?.[cls] ?? 0;
   const setBi = n => setDS(d => ({...d, beat: {...d.beat, [cls]: n}}));
   const pool = useMemo(() => QUESTIONS.filter(q => q.cls === cls), [cls]);
-  if (bi < beats.length) return <BeatFlow cls={cls} index={bi} setIndex={setBi} onFinish={() => {markRead(cls); setBi(beats.length);}}/>;
+  if (bi < beats.length) return <BeatFlow cls={cls} index={bi} setIndex={setBi} renderReview={lessonClips} onFinish={() => {markRead(cls); setBi(beats.length);}}/>;
   return <CheckSet pool={pool} size={5} title={`Class ${cls}: ${pool.some(q => q.hard) ? '3 easier + 2 hard, ' : ''}all must be right`}
     state={ds.check?.[cls]} save={v => setDS(d => ({...d, check: {...d.check, [cls]: v}}))}
     onDone={() => {const c = getProgress().plan.days?.[ctx.dayN]?.check?.[cls]; passCheck(cls, c?.total || 5); next();}} onReview={() => setBi(0)}/>;
@@ -179,7 +211,7 @@ function ExpressStep({ctx, cls}) {
   const phase = ds.extra?.[`x${cls}`];
   const setPhase = v => setDS(d => ({...d, extra: {...d.extra, [`x${cls}`]: v}}));
   const pool = useMemo(() => QUESTIONS.filter(q => q.cls === cls), [cls]);
-  if (phase !== 'check') return <Express cls={cls} onCheck={() => {markRead(cls); setPhase('check'); document.querySelector('.steps')?.scrollIntoView({behavior: 'smooth', block: 'start'});}}/>;
+  if (phase !== 'check') return <Express cls={cls} renderReview={lessonClips} onCheck={() => {markRead(cls); setPhase('check'); document.querySelector('.steps')?.scrollIntoView({behavior: 'smooth', block: 'start'});}}/>;
   return <CheckSet pool={pool} size={3} title={`Class ${cls}: 3 questions, all must be right`} doneLine="All 3 right"
     state={ds.check?.[cls]} save={v => setDS(d => ({...d, check: {...d.check, [cls]: v}}))}
     onDone={() => {passCheck(cls, 3); next();}} onReview={() => setPhase(null)}/>;
@@ -215,10 +247,8 @@ function RetestStep({ctx}) {
     <div className="drill-top"><p className="eyebrow">Retest · {r.i + 1} of {r.ids.length}</p><span className="muted small">{coldStart ? 'Six questions from the unit tests, cold.' : 'Your misses from earlier days, plus a few at random.'}</span></div>
     <AnimatePresence mode="wait" initial={false}><motion.div key={r.i} {...pane}>
       <Question q={q} picked={answered ? r.picked : null} onPick={v => {if (answered) return; const ok = v === q.answer; markQuestion(q.id, ok); save({...r, picked: v, right: r.right + (ok ? 1 : 0)});}}/>
-      {answered && <div className={`feedback ${isRight(q, r.picked) ? 'ok' : 'no'}`}>
-        <div><b>{isRight(q, r.picked) ? 'Right.' : 'Missed.'}</b> <span>{isRight(q, r.picked) ? q.why : `Answer: ${answerText(q)}. ${q.why || ''}`}</span></div>
-        <button className="btn primary" autoFocus onClick={() => save({...r, i: r.i + 1, picked: null})}>Next <ArrowRight size={15}/></button>
-      </div>}
+      {answered && <Feedback q={q} ok={isRight(q, r.picked)} missLine="Missed." label="Next"
+        onNext={() => save({...r, i: r.i + 1, picked: null})}/>}
     </motion.div></AnimatePresence>
   </div>;
 }
@@ -240,7 +270,7 @@ function WeakIdStep({ctx}) {
   const prog = useProgress();
   const list = useMemo(() => {
     const live = FINAL_ORDER.filter(k => !IDS[k].pending);
-    const scored = live.filter(k => prog.ids[k] && prog.ids[k].best < 4).sort((a, b) => prog.ids[a].best - prog.ids[b].best);
+    const scored = lowIds(prog.ids).filter(k => !IDS[k].pending);
     const fresh = shuffle(live.filter(k => !prog.ids[k])).sort((a, b) => (FINAL_NEW_SET.has(b) ? 1 : 0) - (FINAL_NEW_SET.has(a) ? 1 : 0));
     return [...scored, ...fresh].slice(0, 4);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -249,7 +279,9 @@ function WeakIdStep({ctx}) {
   if (!list.length || i >= list.length) return <article className="panel card win"><span className="win-ic"><Sparkles size={22}/></span><h2>{list.length ? 'Four terms written.' : 'Every term scored 4 or 5.'}</h2><p className="muted">Scores save to the Short IDs page, where you can keep going.</p><button className="btn primary" onClick={next}>Periods <ArrowRight size={15}/></button></article>;
   return <div className="stack">
     <div className="drill-top"><p className="eyebrow">Your weakest short IDs · {i + 1} of {list.length}</p><span className="muted small">Lowest scores first, then terms you have not tried, new ones first.</span></div>
-    <IdWriter key={list[i]} id={list[i]} onNext={() => setI(i + 1)}/>
+    <IdWriter key={list[i]} id={list[i]} onNext={() => setI(i + 1)}>
+      <ReviewAction target={idTarget(list[i])} compact/>
+    </IdWriter>
     <div className="row end"><button className="btn ghost" onClick={() => setI(i + 1)}>Skip this term <ArrowRight size={14}/></button></div>
   </div>;
 }
@@ -265,14 +297,22 @@ function WeakChronoStep({ctx}) {
   const [checked, setChecked] = useState(false);
   const res = Object.fromEntries(list.map(p => [p.id, gradeRange(p, vals[p.id])]));
   const right = list.filter(p => res[p.id].ok).length;
-  const check = () => {list.forEach(p => markChrono(p.id, res[p.id].ok)); setChecked(true); if (right === list.length) celebrate();};
+  const check = () => {
+    for (const p of list) {
+      if (vals[p.id]?.trim()) markChrono(p.id, res[p.id].ok);
+    }
+    setChecked(true);
+    if (right === list.length) celebrate();
+  };
   return <div className="stack">
     <div className="drill-top"><p className="eyebrow">Periods you missed or have not tried · {list.length}</p><span className="muted small">{RULE}</span></div>
-    <div className="panel chrono-list">{list.map(p => <label key={p.id} className={`chrono-row ${checked ? (res[p.id].ok ? 'ok' : 'no') : ''}`}>
-      <b>{p.name}</b>
-      <input value={vals[p.id] || ''} onChange={e => setVals(v => ({...v, [p.id]: e.target.value}))} disabled={checked} placeholder={p.start < 0 ? 'e.g. 2600–2100 BCE' : 'e.g. 1500–1750'} autoComplete="off" spellCheck={false}/>
-      {checked && <span className="chrono-ans"><b>{span(p)}</b> {p.hook}</span>}
-    </label>)}</div>
+    <div className="panel chrono-list">{list.map(p => <div key={p.id} className={`chrono-row ${checked ? (res[p.id].ok ? 'ok' : 'no') : ''}`}>
+      <label htmlFor={`review-date-${p.id}`}><b>{p.name}</b></label>
+      <input id={`review-date-${p.id}`} value={vals[p.id] || ''} onChange={e => setVals(v => ({...v, [p.id]: e.target.value}))} disabled={checked} placeholder={p.start < 0 ? 'e.g. 2600–2100 BCE' : 'e.g. 1500–1750'} autoComplete="off" spellCheck={false}/>
+      {checked && <div className="chrono-ans"><b>{span(p)}</b> {p.hook}
+        {!res[p.id].ok && <div className="row wrap"><ReviewAction target={periodTarget(p.id)} compact/></div>}
+      </div>}
+    </div>)}</div>
     <div className="row wrap">
       {!checked ? <button className="btn primary" onClick={check}>Check my dates</button>
         : <><b className="score-inline">{right}/{list.length} right</b><button className="btn primary" onClick={() => {setDS(d => ({...d, extra: {...d.extra, weakchrono: 'done'}})); next();}}>Essay plan <ArrowRight size={15}/></button>
@@ -328,6 +368,7 @@ function EndStep({ctx}) {
       <div><strong><Ticker value={misses}/></strong><span>misses, now in your retest</span></div>
       {t && <div><strong><Ticker value={tRight}/><small>/{t.tf.length + t.mc.length}</small></strong><span>test questions right</span></div>}
     </div>
+    <SuggestedReview showLink={false}/>
     <div className="row wrap center">
       {nextDay && <button className="btn primary" onClick={() => setPlanDay(nextDay.n)}>Day {nextDay.n}: {nextDay.title} <ArrowRight size={15}/></button>}
       <a className="btn ghost" href="#/weak">See weak spots</a>
@@ -341,7 +382,7 @@ function SkimStep({ctx}) {
   const prog = useProgress();
   useEffect(() => {if (!ds.done) setDS(d => ({...d, done: true, finished: Date.now()}));}, []); // eslint-disable-line react-hooks/exhaustive-deps
   const weakQ = weakIds().map(id => qById[id]).slice(0, 6);
-  const weakId = FINAL_ORDER.filter(k => prog.ids[k] && prog.ids[k].best < 4);
+  const weakId = lowIds(prog.ids);
   const weakP = CHRONO_FINAL.filter(p => isWeak(prog.chrono[p.id]));
   return <div className="stack">
     <article className="panel card">
@@ -357,7 +398,10 @@ function SkimStep({ctx}) {
       {!weakQ.length && !weakId.length && !weakP.length ? <p className="muted">None logged.</p> : <>
         {weakP.length > 0 && <div className="chips">{weakP.map(p => <span key={p.id} className="chip no">{p.name} · {span(p)}</span>)}</div>}
         {weakId.length > 0 && <IdChips ids={weakId}/>}
-        {weakQ.map(q => <div key={q.id} className="miss"><b>{q.prompt}</b><span>{answerText(q)}. {q.why}</span></div>)}
+        {weakQ.map(q => <div key={q.id} className="miss"><b>{q.prompt}</b><span>{answerText(q)}. {q.why}</span>
+          <div className="row wrap"><ReviewAction target={questionTarget(q.id)} compact/></div>
+        </div>)}
+        <a className="btn ghost small" href="#/weak">See weak spots <ArrowRight size={14}/></a>
       </>}
     </article>
     <article className="panel card">
