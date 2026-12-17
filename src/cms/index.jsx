@@ -6,10 +6,13 @@ export function Editable({k, children, as: Tag = 'span', className}) {
   return <Tag className={className} data-edit-key={k}>{children}</Tag>;
 }
 // An instructor note slot. Renders nothing until an instructor adds a note.
-export function Note({id}) { return null; }
+export function Note() { return null; }
 // Global edit toolbar and text overrides. Mounted once in the app shell.
 export function EditLayer() { return null; }
-// #/instructor, #/instructor/setup?t=…, #/instructor/admin, #/instructor/history
-export function InstructorPage({path = [], query = {}}) {
-  return <section><h1>Instructor sign in</h1></section>;
+// #/instructor
+export function InstructorPage() {
+  return <section className="about">
+    <header className="mode-head"><div><p className="eyebrow">Instructors</p><h1>Instructor sign in</h1>
+      <p className="muted lede">Instructor accounts for editing this site are being set up. Check back soon.</p></div></header>
+  </section>;
 }
