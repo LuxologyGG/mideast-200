@@ -11,7 +11,7 @@ function film(unit, title, seconds, revision, rows) {
     end: rows[i + 1] ? rows[i + 1][0] / 30 : seconds
   }));
   return {
-    unit, title, seconds, chapters, revision,
+    unit, title, seconds, chapters, revision, source: 'chatgpt',
     src: media + '.mp4?v=' + revision,
     track: media + '.vtt?v=' + revision,
     poster: base + 'cover' + unit + '.webp'
@@ -99,3 +99,95 @@ export const classClips = Object.fromEntries(Array.from({length: 27}, (_, i) => 
 for (const {chapters} of Object.values(films)) {
   for (const clip of chapters) classClips[clip.class].push(clip);
 }
+
+// ---- Claude films (units 2 and 3; Claude made no Unit 1 video) -------------
+// Row: [start seconds on the whole-unit timeline, class, IDS key or null, kind, manifest title].
+const claudeRows = {
+  2: {title: "Who belongs?", seconds: 526.9, rows: [
+    [0.0, null, null, "cold_open", "Cold open"],
+    [6.2, 13, null, "alert", "Mistake alert: year, specific place"],
+    [12.93, 13, "vardan", "term", "Battle of Avarayr, a.k.a. “The War of Vardan” (as narrated by Yegishé)"],
+    [38.7, 14, "hanif", "term", "Hanif"],
+    [62.37, 14, null, "alert", "Mistake alert: medina, 622"],
+    [69.43, 15, "garrison", "term", "Garrison towns"],
+    [95.0, 16, "shia", "term", "Shi‘at ‘Ali (the “party of Ali”)"],
+    [119.67, 16, "mahdi", "term", "Mahdi"],
+    [145.73, 15, "dome", "term", "Dome of the Rock (with inscriptions)"],
+    [170.43, 15, "coins", "term", "Umayyad coin reform (under Abd al-Malik)"],
+    [194.43, 15, null, "alert", "Mistake alert: double shahada"],
+    [201.53, 15, "mawla", "term", "Mawla (“client”)"],
+    [226.07, 16, null, "alert", "Mistake alert: from al-Abbas"],
+    [234.47, 16, "shuubiyya", "term", "Shu‘ubiyya debates"],
+    [258.6, 18, "shahnameh", "term", "Shahnameh"],
+    [284.27, 18, null, "alert", "Mistake alert: begun under Samanids"],
+    [290.77, 18, "bow", "term", "Composite bow and mobile armies"],
+    [314.37, 18, "turktajik", "term", "Turk-Tajik relationship (a.k.a. “People of the Pen and People of the Sword”)"],
+    [339.3, 18, "madrasa", "term", "Madrasa"],
+    [361.93, 17, "nasir", "term", "Nasir-i Khusraw in Cairo"],
+    [386.0, 17, "aqmar", "term", "Al-Aqmar mosque"],
+    [404.6, 17, null, "alert", "Mistake alert: fatimids: Isma'ilis"],
+    [412.67, 19, "khanaqah", "term", "Khanaqah (“Sufi lodge”)"],
+    [436.07, 19, "rumi", "term", "Rumi"],
+    [461.27, 19, "silk", "term", "Silk Road"],
+    [487.43, 19, null, "alert", "Mistake alert: ghazan's coin, 1295"],
+    [495.47, 21, null, "alert", "Mistake alert: Ottoman Empire ends 1918"],
+    [503.77, null, null, "finale", "Finale"],
+  ]},
+  3: {title: "Who makes the rules?", seconds: 489.83, rows: [
+    [0.0, null, null, "cold_open", "Cold open"],
+    [6.47, 22, null, "alert", "Mistake alert: year, place first"],
+    [14.37, 22, "capitulations", "term", "Capitulations"],
+    [51.57, 22, "napoleon", "term", "Napoleon’s invasion of Egypt"],
+    [85.03, 23, "isles", "term", "“The Isles of Greece” by Lord Byron"],
+    [111.9, 23, "nationalism", "term", "Nationalism"],
+    [145.77, 24, "tanzimat", "term", "Tanzimat reforms"],
+    [177.33, 24, "armenian", "term", "Armenian genocide"],
+    [209.03, 24, "mcmahon", "term", "McMahon–Hussein Correspondence"],
+    [236.4, 24, "sykes", "term", "Sykes-Picot Agreement"],
+    [267.2, 24, "balfour", "term", "Balfour Declaration"],
+    [297.87, 24, null, "alert", "Mistake alert: Ottoman Empire ends 1918"],
+    [305.2, 24, null, "alert", "Mistake alert: Mandate Period, 1920–1950"],
+    [312.4, 25, "aryan", "term", "Antisemitism and the Aryan myth"],
+    [342.4, 25, "partition", "term", "Partition and population exchange"],
+    [383.17, 26, null, "alert", "Mistake alert: Cold War Era, 1950–1990"],
+    [392.13, 26, "nasser", "term", "Gamal Abdel Nasser"],
+    [429.0, 27, "iranrev", "term", "Iranian Revolution (1979)"],
+    [469.53, null, null, "finale", "Finale"],
+  ]},
+};
+
+function claudeFilm(unit, {title, seconds, rows}) {
+  const chapters = rows.map(([start, cls, key, kind, label], i) => {
+    const gpt = key && films[unit]?.chapters.find(c => c.key === key);
+    return {
+      key, kind, class: cls, title: gpt ? gpt.title : label, heading: label,
+      when: gpt?.when, place: gpt?.place, beat: gpt?.beat,
+      start, end: rows[i + 1] ? rows[i + 1][0] : seconds
+    };
+  });
+  return {
+    unit, title, seconds, chapters, source: 'claude',
+    src: `/media/claude/unit${unit}.mp4`,
+    track: `/media/claude/unit${unit}.vtt`,
+    poster: `/media/claude/cover${unit}.jpg`
+  };
+}
+
+export const claudeFilms = Object.fromEntries(Object.entries(claudeRows).map(([u, f]) => [u, claudeFilm(Number(u), f)]));
+
+// 'claude' returns Claude's film or null; anything else returns the ChatGPT film.
+export const filmFor = (source, unit) => source === 'claude' ? claudeFilms[unit] || null : films[unit] || null;
+
+function groupByClass(list) {
+  const out = Object.fromEntries(Array.from({length: 27}, (_, i) => [i + 1, []]));
+  for (const film of list) for (const c of film.chapters) if (c.key && c.class) out[c.class].push(c);
+  return out;
+}
+const claudeClassClips = groupByClass(Object.values(claudeFilms));
+export const classClipsFor = source => source === 'claude' ? claudeClassClips : classClips;
+
+// Keys with a ChatGPT chapter in this unit but no Claude chapter.
+export const missingClaude = unit => {
+  const have = new Set(claudeFilms[unit]?.chapters.map(c => c.key));
+  return (films[unit]?.chapters || []).map(c => c.key).filter(k => !have.has(k));
+};
