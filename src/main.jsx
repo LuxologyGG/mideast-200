@@ -62,7 +62,7 @@ function Page({route}) {
   const q = route.query;
   switch (a) {
     case undefined: return <ExamHub/>;
-    case 'exams': return <ExamView k={b}/>;
+    case 'exams': return b ? <ExamView k={b}/> : <ExamHub/>;
     case 'classes': return <ClassList/>;
     case 'class': return <ClassView n={b}/>;
     case 'ids': return <Ids query={q}/>;
