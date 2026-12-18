@@ -11,7 +11,6 @@ import {PLACES, QUIZ, SAME_AS} from '../src/content/places.js';
 import {GEO} from '../src/generated/geo.js';
 import {IDS_LATE, LATE_LESSONS, LATE_Q} from '../src/content/late.js';
 import {CHRONO_FINAL, COMMON_MISTAKES, CONNECTIONS, FINAL_DROPPED, FINAL_GUIDE, FINAL_NAMES, FINAL_NEW, FINAL_ORDER, THEMES} from '../src/content/final.js';
-import {DAYS, stepsFor} from '../src/content/plan.js';
 import {REGION_COLS, REGION_ERAS, REGION_OF} from '../src/content/regions.js';
 import {films} from '../src/content/films.js';
 import {review1} from '../src/content/review1.js';
@@ -138,11 +137,6 @@ function checkReview(rows, source, dates) {
 checkReview([review1, review2, review3].flatMap(Object.entries), qs, false);
 checkReview(Object.entries(reviewPeriods), CHRONO_FINAL, true);
 
-// The final plan: seven days, every class exactly once.
-if (DAYS.length !== 7) fail('The final plan must have 7 days');
-const planned = DAYS.flatMap(d => d.classes || []);
-for (let n = 1; n <= 27; n++) if (planned.filter(c => c === n).length !== 1) fail(`Class ${n} must appear exactly once in the final plan`);
-for (const d of DAYS) if (!stepsFor(d).length) fail(`Day ${d.n} has no steps`);
 
 // Text written for one student, or style slips, must not ship.
 const banned = [/\bcamron\b/i, /\bnotion\b(?!\s+of)/i, /\bcram/i, /sick[- ]day/i, /your (own )?notes/i, /\bfill in after\b/i, /—/];
@@ -151,7 +145,7 @@ const walk = (v, path) => {
   else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${path}[${i}]`));
   else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, `${path}.${k}`);
 };
-walk({U1A, U1B, U1Q, IDS_U1, IDS_U2, U2Q, U2_LESSONS, U2_EXTRA, CLASS_META, SECTION_META, TESTS, UNITS, CHRONO_U1, CHRONO_U2, QUIZ, LATE_LESSONS, LATE_Q, IDS_LATE, CHRONO_FINAL, THEMES, CONNECTIONS, COMMON_MISTAKES, FINAL_GUIDE, FINAL_NAMES, DAYS}, 'content');
+walk({U1A, U1B, U1Q, IDS_U1, IDS_U2, U2Q, U2_LESSONS, U2_EXTRA, CLASS_META, SECTION_META, TESTS, UNITS, CHRONO_U1, CHRONO_U2, QUIZ, LATE_LESSONS, LATE_Q, IDS_LATE, CHRONO_FINAL, THEMES, CONNECTIONS, COMMON_MISTAKES, FINAL_GUIDE, FINAL_NAMES}, 'content');
 
 if (errors.length) {console.error(errors.join('\n')); console.error(`\n${errors.length} problem(s)`); process.exit(1);}
-console.log(`Content OK: 27 classes, ${Object.values(lessons).reduce((a, l) => a + l.beats.length, 0)} lesson parts, ${qs.length} questions, ${Object.keys(IDS).length} short IDs (${FINAL_ORDER.length} on the final, ${FINAL_NEW.length} new), ${CHRONO_U1.length + CHRONO_U2.length} unit periods + ${CHRONO_FINAL.length} final periods, ${THEMES.length} essay themes, ${Object.keys(PLACES).length} places, ${QUIZ.length} quiz locations, ${DAYS.length}-day final plan.`);
+console.log(`Content OK: 27 classes, ${Object.values(lessons).reduce((a, l) => a + l.beats.length, 0)} lesson parts, ${qs.length} questions, ${Object.keys(IDS).length} short IDs (${FINAL_ORDER.length} on the final, ${FINAL_NEW.length} new), ${CHRONO_U1.length + CHRONO_U2.length} unit periods + ${CHRONO_FINAL.length} final periods, ${THEMES.length} essay themes, ${Object.keys(PLACES).length} places, ${QUIZ.length} map quiz locations.`);

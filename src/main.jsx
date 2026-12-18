@@ -1,13 +1,12 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import {AnimatePresence, MotionConfig, motion} from 'motion/react';
-import {BookOpen, CalendarDays, ChevronRight, CornerDownLeft, Feather, GraduationCap, Info, Layers, Moon, PenLine, Search, Sun, Target, Timer, Waypoints, X} from 'lucide-react';
-import {CHRONO_FINAL, FINAL_ORDER, search} from './content';
-import {DAYS} from './content/plan';
+import {BookOpen, CalendarDays, ChevronRight, CornerDownLeft, Feather, GraduationCap, Info, Layers, Map as MapIcon, Moon, PenLine, Search, Sun, Target, Timer, Waypoints, X} from 'lucide-react';
+import {CHRONO_FINAL, FINAL_ORDER, QUIZ, search} from './content';
 import {useRoute} from './lib/router';
 import {initialTheme, isWeak, saveTheme, useProgress} from './lib/store';
 import {focusFor} from './lib/focus';
-import {Bar, pane} from './components/Fx';
+import {pane} from './components/Fx';
 import {Khatam} from './components/Motif';
 import {ExamHub, ExamView, examByKey} from './pages/Exams';
 import {ClassList, ClassView} from './pages/Classes';
@@ -18,6 +17,8 @@ import Essay from './pages/Essay';
 import ExamPage from './pages/ExamPage';
 import Weak from './pages/Weak';
 import About from './pages/About';
+import {MapQuizPage, MapSection} from './pages/MapPage';
+import {knownCount} from './components/MapStudio';
 import {EditLayer, InstructorPage, Note} from './cms';
 import '@fontsource-variable/readex-pro';
 import '@fontsource-variable/dm-sans';
@@ -28,6 +29,7 @@ const NAV = [
   {id: 'classes', label: 'Classes', icon: BookOpen},
   {id: 'ids', label: 'Short IDs', icon: PenLine},
   {id: 'timeline', label: 'Timeline', icon: Waypoints},
+  {id: 'map', label: 'Map', icon: MapIcon},
   {id: 'cards', label: 'Flashcards', icon: Layers},
   {id: 'essay', label: 'Essay', icon: Feather},
   {id: 'exam', label: 'Practice exam', icon: Timer},
@@ -38,7 +40,7 @@ const TITLES = {about: 'About this site', instructor: 'Instructors'};
 const pageName = (path, active) => {
   const [a, b] = path;
   if (a === 'class') return `Class ${b}`;
-  if (a === 'exams') return examByKey[b]?.name || 'Exams';
+  if (a === 'exams') return b === 'map' ? 'Map quiz' : examByKey[b]?.name || 'Exams';
   return active?.label || TITLES[a] || 'Exams';
 };
 
@@ -49,6 +51,7 @@ function navMeta(id, prog, weakCount) {
     case 'classes': return `${Object.keys(prog.checks).length}/27`;
     case 'ids': return `${FINAL_ORDER.filter(k => (prog.ids[k]?.best ?? 0) >= 4).length}/${FINAL_ORDER.length}`;
     case 'timeline': return `${CHRONO_FINAL.filter(p => prog.chrono[p.id] && !isWeak(prog.chrono[p.id])).length}/19`;
+    case 'map': return `${knownCount(prog)}/${QUIZ.length}`;
     case 'cards': {const due = Object.values(prog.cards).filter(c => c.due <= now).length; return due ? `${due} due` : '';}
     case 'essay': return `${Object.keys(prog.essays || {}).length}/10`;
     case 'exam': return prog.tests?.final?.best !== undefined ? `${prog.tests.final.best}%` : '';
@@ -62,11 +65,12 @@ function Page({route}) {
   const q = route.query;
   switch (a) {
     case undefined: return <ExamHub/>;
-    case 'exams': return b ? <ExamView k={b}/> : <ExamHub/>;
+    case 'exams': return b === 'map' ? <MapQuizPage query={q}/> : b ? <ExamView k={b}/> : <ExamHub/>;
     case 'classes': return <ClassList/>;
     case 'class': return <ClassView n={b}/>;
     case 'ids': return <Ids query={q}/>;
     case 'timeline': return <Timeline query={q}/>;
+    case 'map': return <MapSection query={q}/>;
     case 'cards': return <Cards query={q}/>;
     case 'essay': return <Essay query={q}/>;
     case 'exam': return <ExamPage/>;
@@ -111,7 +115,6 @@ function App() {
   const [searching, setSearching] = useState(false);
   const sec = sectionOf(route.path[0]);
   const active = NAV.find(n => n.id === sec);
-  const doneDays = DAYS.filter(d => prog.plan?.days?.[d.n]?.done).length;
   useEffect(() => {document.documentElement.dataset.theme = theme; saveTheme(theme);}, [theme]);
   useEffect(() => {
     const h = e => {
@@ -133,7 +136,7 @@ function App() {
   return <MotionConfig reducedMotion="user"><div className="app">
     <aside className="side">
       <a className="brand" href="#/" aria-label="MIDEAST 200 study space, home"><Khatam size={34} className="brand-star"/><span className="brand-name">MIDEAST 200<span>Study space</span></span></a>
-      <div className="side-course"><span className="eyebrow">University of Michigan</span><p>27 classes <span>/</span> three exams <span>/</span> one final</p></div>
+      <div className="side-course"><span className="eyebrow">University of Michigan</span><p>27 classes <span>/</span> a map quiz <span>/</span> three exams <span>/</span> one final</p></div>
       <nav className="nav" aria-label="Study modes">{NAV.map(({id, label, icon: Icon}) => {
         const on = sec === id;
         const meta = navMeta(id, prog, weakCount);
@@ -143,7 +146,6 @@ function App() {
         </a>;
       })}</nav>
       <div className="side-bottom">
-        <div className="side-prog"><div className="row between"><span>Final exam plan</span><b>{doneDays}<small> / 7 days</small></b></div><Bar value={doneDays / 7}/><p>Saved on this device</p></div>
         <div className="side-foot">
           <div className="row"><a className="icon-btn" href="#/about" aria-label="About this site" title="About this site"><Info size={15}/></a>
             <a className="icon-btn" href="#/instructor" aria-label="Instructor sign in" title="Instructor sign in"><GraduationCap size={15}/></a></div>

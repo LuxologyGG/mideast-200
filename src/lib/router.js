@@ -3,14 +3,14 @@ import {useEffect, useState} from 'react';
 // Links from earlier versions of the site keep working.
 const OLD_HASH = {
   '#unit2': '#/', '#timeline': '#/timeline', '#images': '#/cards', '#cards': '#/cards',
-  '#short': '#/ids', '#exam': '#/exam', '#weak': '#/weak', '#map': '#/'
+  '#short': '#/ids', '#exam': '#/exam', '#weak': '#/weak', '#map': '#/map'
 };
 const TEST_TAB = {essay: '#/essay', ids: '#/ids', chrono: '#/timeline', terms: '#/ids', practice: '#/exam'};
 
 function legacy(path, query) {
   const [a, b] = path;
   if (a === 'plan') return '#/exams/final';
-  if (a === 'unit' || a === 'section' || a === 'map') return '#/';
+  if (a === 'unit' || a === 'section') return '#/';
   if (a === 'test') {
     if (b !== 'final') return '#/';
     if (query.tab === 'essay') return query.theme ? `#/essay?theme=${encodeURIComponent(query.theme)}` : '#/essay';

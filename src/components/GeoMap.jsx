@@ -18,8 +18,9 @@ export function fitBox(pts, {padX = 120, padY = 90, ratio = 1.6, minW = 300} = {
   return [x0, y0, w, h];
 }
 
-// Greedy label placement: try right, left, above, below; keep the first spot that overlaps nothing placed so far.
-function placeLabels(items, k, fs, skip = false) {
+// Greedy label placement: try right, left, above, below; keep the first spot inside the view that overlaps
+// nothing placed so far.
+function placeLabels(items, k, fs, skip = false, vb = null) {
   const boxes = items.map(p => ({x: p.xy[0] - 6 * k, y: p.xy[1] - 6 * k, w: 12 * k, h: 12 * k}));
   const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   return items.map(p => {
@@ -32,9 +33,10 @@ function placeLabels(items, k, fs, skip = false) {
       {x: x - w / 2, y: y - 10 * k - h, anchor: 'middle', tx: x, ty: y - 11 * k},
       {x: x - w / 2, y: y + 8 * k, anchor: 'middle', tx: x, ty: y + 8 * k + fs}
     ];
-    const free = tries.find(t => !boxes.some(b => hit({x: t.x, y: t.y, w, h}, b)));
+    const fits = vb ? tries.filter(t => t.x >= vb[0] && t.y >= vb[1] && t.x + w <= vb[0] + vb[2] && t.y + h <= vb[1] + vb[3]) : tries;
+    const free = fits.find(t => !boxes.some(b => hit({x: t.x, y: t.y, w, h}, b)));
     if (!free && skip && !p.force) return null;
-    const pick = free || tries[0];
+    const pick = free || fits[0] || tries[0];
     boxes.push({x: pick.x, y: pick.y, w, h});
     return pick;
   });
@@ -65,7 +67,7 @@ export default function GeoMap({pins = [], arrows = [], markers = [], focus, box
   const vb = useMemo(() => box || fitBox(focus || pins.map(p => p.xy)), [box, focus, pins]);
   const k = vb[2] / Math.max(280, Math.min(shown || scaleTo, 1100));
   const fs = 12.5 * k;
-  const placed = useMemo(() => placeLabels([...pins, ...markers].map(x => ({xy: x.xy, label: x.label, force: x.active || x.state === 'active'})), k, fs, labelFit), [pins, markers, k, fs, labelFit]);
+  const placed = useMemo(() => placeLabels([...pins, ...markers].map(x => ({xy: x.xy, label: x.label, force: x.active || x.state === 'active'})), k, fs, labelFit, vb), [pins, markers, k, fs, labelFit, vb]);
   const labels = placed.slice(0, pins.length), mlabels = placed.slice(pins.length);
   return <svg ref={ref} className={`geo ${className}`} viewBox={vb.join(' ')} preserveAspectRatio="xMidYMid meet" role="img" aria-label={label}>
     <Basemap quizRivers={quizRivers}/>
@@ -80,7 +82,7 @@ export default function GeoMap({pins = [], arrows = [], markers = [], focus, box
       {m.kind === 'feature' ? <path className="dot" d={`M${m.xy[0]} ${m.xy[1] - 6.5 * k}L${m.xy[0] + 6 * k} ${m.xy[1] + 4.5 * k}L${m.xy[0] - 6 * k} ${m.xy[1] + 4.5 * k}Z`}/>
         : m.kind === 'area' ? <rect className="dot" x={m.xy[0] - 4.5 * k} y={m.xy[1] - 4.5 * k} width={9 * k} height={9 * k} transform={`rotate(45 ${m.xy[0]} ${m.xy[1]})`}/>
           : <circle className="dot" cx={m.xy[0]} cy={m.xy[1]} r={5 * k}/>}
-      {m.num !== undefined && <text className="num" x={m.xy[0]} y={m.xy[1] - 9 * k} fontSize={10 * k} textAnchor="middle">{m.num}</text>}
+      {m.num !== undefined && <text className="num" x={m.xy[0]} y={m.xy[1] - 9 * k} fontSize={10.5 * k} textAnchor="middle" style={{strokeWidth: 2.8 * k}}>{m.num}</text>}
       {m.label && mlabels[mi] && <text className="mlabel" x={mlabels[mi].tx} y={mlabels[mi].ty} textAnchor={mlabels[mi].anchor} fontSize={fs * 0.94} style={{strokeWidth: 3 * k}}>{m.label}</text>}
     </g>)}
     {pins.map((p, i) => {

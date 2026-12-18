@@ -6,7 +6,8 @@ A self-paced study aid for MIDEAST 200 (University of Michigan), organized by ex
 
 ## What is on the site
 
-- **Exams (home):** one page each for Exam 1 (Unit 1), Exam 2 (Unit 2), Exam 3 (Unit 3) and the cumulative final: what is on it, the classes in order, the short IDs and periods, and practice. Exam dates and rooms are instructor-editable. The final page holds the seven-day plan: seven study days, one at a time. Days 1–2 teach Classes 22–27 part by part, with emoji points, maps, pictures and diagrams, then a five-question check per class that keeps bringing misses back. Days 3–4 are fast passes through Units 1 and 2 (Classes 1–21), one screen per class with three questions. Every study day ends with a retest of earlier misses and a mini test in the final's format. Day 5 is a full practice exam, day 6 drills only what you missed, day 7 is a ten-minute skim before the exam.
+- **Exams (home):** one page each for Exam 1 (Unit 1), Exam 2 (Unit 2), Exam 3 (Unit 3) and the cumulative final: what is on it, the classes in order, the short IDs and periods, and practice. Exam dates and rooms are instructor-editable. The Map quiz has its own page there too: its format and the practice map.
+- **Map:** the 30 map quiz locations (bodies of water, geographic features, areas). Learn them on the map, find each one by name, name the marked one, or take a 10-minute timed run in the real format that forgives small spelling slips. It also shows every place pinned in the lessons and the classes it comes up in.
 - **Classes:** all 27 lessons on their own, with key terms (Arabic and Persian script), primary sources, guiding questions and the reading list as citations only.
 - **Short IDs:** the 66 terms on the final guide (13 new ones marked), grouped by class, with the four-part model answer and a writer that self-scores with the 2/1/1/1 rubric.
 - **Timeline:** the 19 final periods on one axis, a type-the-dates drill (within 50 years before 1750, the guide's years after) and a put-in-order game.
@@ -15,7 +16,7 @@ A self-paced study aid for MIDEAST 200 (University of Michigan), organized by ex
 - **Practice exam:** the full final format (20 true/false, 20 multiple choice, 10 periods, 4 of 6 short IDs, 1 of 2 essay themes), graded, with every miss explained.
 - **Weak spots:** missed questions until each is right twice in a row, low short-ID scores, missed periods, weakest classes.
 
-Progress is saved only in each visitor's browser (localStorage). Links from earlier versions (`#unit2`, `#/test/final`, `#/unit/…`, `#/section/…`, `#/chronology`, `#/flashcards`, `#/review`) redirect to their new pages.
+Progress is saved only in each visitor's browser (localStorage). Links from earlier versions (`#unit2`, `#map`, `#/test/final`, `#/unit/…`, `#/section/…`, `#/chronology`, `#/flashcards`, `#/review`) redirect to their new pages.
 
 ## Sources
 
@@ -26,9 +27,9 @@ Built from the course's own materials: the syllabus and Canvas class pages, lect
 ```sh
 npm install
 npm run dev
-npm run check:data   # content and plan checks (run in CI)
+npm run check:data   # content checks (run in CI)
 npm run build
 node scripts/build-basemap.mjs   # regenerate src/generated/geo.js from Natural Earth
 ```
 
-Content lives in `src/content/` (one module per unit, `late.js` for Classes 21–27, `final.js` for the final, `plan.js` for the seven-day plan, plus `schedule.js`, `chronology.js` and `places.js`). Design tokens are in `TOKENS.md`, component sources in `COMPONENTS.md`. Pushing to `main` builds and deploys on Vercel (`vercel.json` runs the data check before the build). The GitHub Pages workflow still runs on push but stays blocked while the account's Actions billing is on hold.
+Content lives in `src/content/` (one module per unit, `late.js` for Classes 21–27, `final.js` for the final, plus `schedule.js`, `chronology.js` and `places.js`). Design tokens are in `TOKENS.md`, component sources in `COMPONENTS.md`. Pushing to `main` builds and deploys on Vercel (`vercel.json` runs the data check before the build). The GitHub Pages workflow still runs on push but stays blocked while the account's Actions billing is on hold.

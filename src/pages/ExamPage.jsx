@@ -21,7 +21,7 @@ export default function ExamPage() {
     <AnimatePresence mode="wait"><motion.div key={!t ? 'intro' : t.finished ? 'done' : 'run'} {...pane}>
       {!t ? <TestIntro full onStart={() => save(buildTest({full: true}))}/>
         : !t.finished ? <TestRun t={t} save={save} onFinish={() => {save(finishTest(t, 'final')); window.scrollTo({top: 0, behavior: 'smooth'});}}/>
-          : <TestResults t={t} save={save} nextLabel="Back to the final exam plan" onNext={() => {window.location.hash = '#/exams/final';}} onAgain={() => {save(buildTest({full: true})); window.scrollTo({top: 0});}}/>}
+          : <TestResults t={t} save={save} nextLabel="Back to the final exam" onNext={() => {window.location.hash = '#/exams/final';}} onAgain={() => {save(buildTest({full: true})); window.scrollTo({top: 0});}}/>}
     </motion.div></AnimatePresence>
   </section>;
 }

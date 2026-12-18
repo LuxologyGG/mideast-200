@@ -1,4 +1,5 @@
-// Tests in the final's format: a mini version for each study day and the full dress rehearsal.
+// Tests in the final's format: the full dress rehearsal on the practice exam page. buildTest can also
+// make a shorter mini test for a set of classes.
 import React, {useMemo, useRef, useEffect} from 'react';
 import {motion} from 'motion/react';
 import {Check, Clock3, Flag, RotateCcw} from 'lucide-react';
