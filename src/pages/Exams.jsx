@@ -1,10 +1,13 @@
-// The Exams hub (home) and one page per exam: Exam 1, Exam 2, Exam 3 and the cumulative final.
+// The Exams hub (home) and one page per exam: Exam 1, Exam 2, Exam 3, the cumulative final
+// and the map quiz (its page lives in MapPage.jsx).
 // Each exam page holds that exam's teaching sections. Exam logistics are instructor-editable.
 import React from 'react';
 import {ArrowRight, BookOpen, Layers, PenLine, Timer, Waypoints} from 'lucide-react';
-import {CHRONO_FINAL, CLASSES, FINAL_GUIDE, FINAL_NEW_SET, FINAL_ORDER, IDS, TESTS, UNITS, fmtSpan} from '../content';
+import {CHRONO_FINAL, CLASSES, FINAL_GUIDE, FINAL_NEW_SET, FINAL_ORDER, IDS, QUIZ, TESTS, UNITS, fmtSpan} from '../content';
 import {Editable} from '../cms';
-import Plan from './Plan';
+import GeoMap, {GEO, fitBox} from '../components/GeoMap';
+import {knownCount} from '../components/MapStudio';
+import {useProgress} from '../lib/store';
 
 const FINAL_COUNTS = {terms: FINAL_ORDER.length, fresh: FINAL_NEW_SET.size};
 const range = ([a, b]) => Array.from({length: b - a + 1}, (_, i) => a + i);
@@ -23,14 +26,17 @@ const DEFAULTS = {
   '1': {when: 'Exam 1 date and time: see Canvas', where: 'Exam 1 room: see Canvas'},
   '2': {when: 'Exam 2 date and time: see Canvas', where: 'Exam 2 room: see Canvas'},
   '3': {when: 'Exam 3 date and time: see Canvas', where: 'Exam 3 room: see Canvas'},
-  final: {when: 'Final exam date and time: see Canvas', where: 'Final exam room: see Canvas'}
+  final: {when: 'Final exam date and time: see Canvas', where: 'Final exam room: see Canvas'},
+  map: {when: 'Map quiz date and time: see Canvas', where: 'Map quiz room: see Canvas'}
 };
+const THUMB = QUIZ.map(q => ({key: q.id, xy: GEO.quiz[q.id], kind: q.kind}));
+const THUMB_BOX = fitBox(THUMB.map(m => m.xy), {padX: 24, padY: 16, ratio: 1.75});
 
 export function ExamHub() {
   return <section className="exams-hub">
     <header className="mode-head">
       <div><p className="eyebrow">MIDEAST 200 · University of Michigan</p><h1>Pick your exam.</h1>
-        <p className="muted lede">Each exam has its own page: what is on it, the classes in order, the short IDs and periods to know, and practice. The final covers everything.</p></div>
+        <p className="muted lede">Each exam has its own page: what is on it, the classes in order, the short IDs and periods to know, and practice. The final covers everything, and the map quiz has a practice map of its own.</p></div>
     </header>
     <div className="exam-cards">{EXAMS.map(e => <a key={e.key} className="panel card exam-card" href={`#/exams/${e.key}`}>
       <p className="eyebrow">{e.scope} · {classLabel(e)}</p>
@@ -38,11 +44,28 @@ export function ExamHub() {
       <p className="muted">{e.unit ? e.title : e.blurb}</p>
       <p className="muted small">{e.unit ? `${termsOf(e).length} short IDs · ${periodsOf(e).length} periods` : `${FINAL_COUNTS.terms} terms, ${FINAL_COUNTS.fresh} of them new`}</p>
       <span className="exam-go">Open <ArrowRight size={14}/></span>
-    </a>)}</div>
+    </a>)}
+    <MapCard/>
+    </div>
   </section>;
 }
 
-function Logistics({e}) {
+function MapCard() {
+  const prog = useProgress();
+  const best = prog.tests?.['map-quiz']?.best;
+  return <a className="panel card exam-card map-card" href="#/exams/map">
+    <div className="map-card-text">
+      <p className="eyebrow">Geography · {QUIZ.length} locations</p>
+      <h2>Map quiz</h2>
+      <p className="muted">Label {QUIZ.length} rivers, seas, mountain ranges and regions on a blank map in 10 minutes. Learn them, drill them both ways, then take a timed run.</p>
+      <p className="muted small">{knownCount(prog)}/{QUIZ.length} known{best !== undefined ? ` · best timed run ${best}%` : ''}</p>
+      <span className="exam-go">Open <ArrowRight size={14}/></span>
+    </div>
+    <div className="map-thumb" aria-hidden="true"><GeoMap box={THUMB_BOX} markers={THUMB} quizRivers scaleTo={420} label="Map quiz locations"/></div>
+  </a>;
+}
+
+export function Logistics({e}) {
   const d = DEFAULTS[e.key];
   return <article className="panel card">
     <h3>When and where</h3>
@@ -97,7 +120,7 @@ function PracticeCard({e}) {
   </article>;
 }
 
-function Format({e}) {
+export function Format({e}) {
   if (e.key === 'final') return <article className="panel card">
     <h3>Format</h3>
     <table className="fmt"><tbody>{FINAL_GUIDE.format.map(([part, what, pts]) => <tr key={part}><th>{part}</th><td>{what}</td><td>{pts} pts</td></tr>)}</tbody></table>
@@ -113,7 +136,6 @@ function Format({e}) {
 export function ExamView({k}) {
   const e = examByKey[k];
   if (!e) return <section><h1>No such exam.</h1><a className="btn primary" href="#/">All exams</a></section>;
-  const isFinal = e.key === 'final';
   return <section className="exam-view">
     <header className="mode-head">
       <div><p className="eyebrow">{e.scope} · {classLabel(e)}</p><h1>{e.name}.</h1>
@@ -124,7 +146,6 @@ export function ExamView({k}) {
       <div className="stack"><Logistics e={e}/><Format e={e}/><PracticeCard e={e}/></div>
       <ClassesCard e={e}/>
     </div>
-    {isFinal && <div className="exam-plan"><p className="eyebrow">Seven-day plan</p><Plan/></div>}
     <div className="plan-grid exam-rest"><TermsCard e={e}/><PeriodsCard e={e}/></div>
   </section>;
 }

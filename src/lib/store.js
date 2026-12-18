@@ -2,14 +2,12 @@
 import {useSyncExternalStore} from 'react';
 
 const KEY = 'me200.progress.v3';
-const blank = () => ({read: {}, beat: {}, checks: {}, q: {}, ids: {}, chrono: {}, map: {}, cards: {}, tests: {}, essays: {}, plan: {day: null, days: {}}, last: null});
+const blank = () => ({read: {}, beat: {}, checks: {}, q: {}, ids: {}, chrono: {}, map: {}, cards: {}, tests: {}, essays: {}, last: null});
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-    const s = {...blank(), ...saved};
-    if (!s.plan || typeof s.plan !== 'object') s.plan = {day: null, days: {}};
-    if (!s.plan.days) s.plan.days = {};
-    return s;
+    delete saved.plan; // the old seven-day plan is gone
+    return {...blank(), ...saved};
   } catch {return blank();}
 }
 let state = load();
@@ -28,6 +26,7 @@ export function update(fn) {emit(fn(state));}
 const bump = (rec = {r: 0, w: 0}, ok) => ({...rec, r: rec.r + (ok ? 1 : 0), w: rec.w + (ok ? 0 : 1), streak: ok ? (rec.streak || 0) + 1 : 0, last: ok, at: Date.now()});
 
 export const markQuestion = (id, ok) => update(s => ({...s, q: {...s.q, [id]: bump(s.q[id], ok)}}));
+export const markMap = (id, ok) => update(s => ({...s, map: {...s.map, [id]: bump(s.map?.[id], ok)}}));
 export const markChrono = (id, ok) => update(s => ({...s, chrono: {...s.chrono, [id]: bump(s.chrono[id], ok)}}));
 export const scoreId = (key, score) => update(s => ({...s, ids: {...s.ids, [key]: {score, best: Math.max(score, s.ids[key]?.best || 0), n: (s.ids[key]?.n || 0) + 1, at: Date.now()}}}));
 export const setBeat = (cls, i) => update(s => ({...s, beat: {...s.beat, [cls]: i}}));
@@ -49,20 +48,6 @@ export function resetProgress() {emit(blank());}
 // Weak = missed at least once and not yet right twice in a row since.
 export const isWeak = rec => !!rec && rec.w > 0 && (rec.streak ?? (rec.last ? 1 : 0)) < 2;
 
-// Final plan: one record per study day.
-export const blankDay = () => ({step: 0, beat: {}, check: {}, retest: null, test: null, extra: {}, done: false, started: null, finished: null});
-export const setPlanDay = n => update(s => ({...s, plan: {...s.plan, day: n}}));
-export function updateDay(n, fn) {
-  update(s => {
-    const days = s.plan?.days || {};
-    const cur = {...blankDay(), ...(days[n] || {})};
-    const next = fn(cur);
-    return {...s, plan: {...s.plan, days: {...days, [n]: {...next, started: next.started || cur.started || Date.now()}}}};
-  });
-}
-export function resetDay(n) {
-  update(s => {const days = {...(s.plan?.days || {})}; delete days[n]; return {...s, plan: {...s.plan, days}};});
-}
 
 // Theme: dark unless the visitor picked light.
 const THEME_KEY = 'me200.theme';

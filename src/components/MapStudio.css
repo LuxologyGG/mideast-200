@@ -1,0 +1,121 @@
+/* Map section and Map quiz practice */
+.mq .seg{flex-wrap:wrap}
+.mq .seg button{flex:none}
+.mq-groups{display:flex;flex-wrap:wrap;gap:7px;margin:-8px 0 16px}
+.mq .chip.on,.mq-chips .chip.on{color:var(--text);border-color:var(--accent-line);background:var(--accent-soft)}
+.mq-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,1fr);gap:16px;align-items:start}
+.mq-layout.quiz{grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr)}
+.mq-layout.quiz .mq-map{position:sticky;top:84px}
+.mq-map{margin:0;padding:8px;overflow:hidden}
+.mq-map .geo{border-radius:9px}
+.mq-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:9px 6px 2px;font-size:12px;color:var(--muted)}
+.mq-legend span{display:inline-flex;align-items:center;gap:6px}
+.mq-legend .mq-credit{margin-left:auto;color:var(--faint);font-size:11px}
+.mq-shape{width:12px;height:12px;flex:none}
+.mq-shape.k-water{fill:var(--cobalt)}.mq-shape.k-feature{fill:var(--coral)}.mq-shape.k-area{fill:var(--gold)}
+
+/* Markers on the map */
+.geo-river.quiz{stroke-width:2.1}
+.geo-marker .hit{fill:transparent}
+.geo-marker[role=button]{cursor:pointer}
+.geo-marker:focus{outline:none}
+.geo-marker:focus-visible .hit{fill:var(--accent-soft);stroke:var(--hi);stroke-width:2;vector-effect:non-scaling-stroke}
+.geo-marker .dot{stroke:var(--bg);stroke-width:1.5;vector-effect:non-scaling-stroke;transition:fill .2s,opacity .2s}
+.geo-marker.k-river .dot,.geo-marker.k-water .dot{fill:var(--cobalt)}
+.geo-marker.k-feature .dot{fill:var(--coral)}
+.geo-marker.k-area .dot{fill:var(--gold)}
+.geo-marker[role=button]:hover .dot{stroke:var(--text)}
+.geo-marker.active .dot,.geo-marker.answer .dot{fill:var(--accent)}
+.geo-marker.active .hit,.geo-marker.answer .hit{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5;vector-effect:non-scaling-stroke;transform-box:fill-box;transform-origin:center;animation:mq-ring 1.6s ease-in-out infinite}
+.geo-marker.ok .dot{fill:var(--ok)}
+.geo-marker.no .dot{fill:var(--no)}
+.geo-marker.dim{opacity:.26}
+.geo-marker.filled{opacity:.5}
+.geo-marker .num{fill:var(--text);stroke:var(--land);paint-order:stroke;stroke-linejoin:round;font-family:var(--body);font-weight:700}
+.geo-marker .mlabel{fill:var(--text);stroke:var(--land);paint-order:stroke;stroke-linejoin:round;font-family:var(--body);font-weight:600;pointer-events:none}
+.geo-marker.ok .mlabel{fill:var(--ok)}.geo-marker.no .mlabel{fill:var(--no)}
+@keyframes mq-ring{0%,100%{transform:scale(.7);opacity:.95}50%{transform:scale(1.15);opacity:.55}}
+
+/* Side panel */
+.mq-side{padding:18px;max-height:min(680px,calc(100vh - 110px));overflow:auto;scrollbar-width:thin}
+.mq-hint{margin:0 0 6px}
+.mq-info{margin-bottom:4px}
+.mq-info .eyebrow{margin-bottom:6px}
+.mq-info h3{font-size:21px;margin-bottom:6px}
+.mq-info p{margin-bottom:6px}
+.mq-rec{margin:0}.mq-rec.ok{color:var(--ok)}.mq-rec.no{color:var(--no)}
+.mq-list{margin-top:18px}
+.mq-list h4{font:500 12.5px var(--body);color:var(--muted);margin-bottom:6px}
+.mq-list ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.mq-li{display:flex;align-items:center;gap:9px;width:100%;text-align:left;padding:7px 9px;border-radius:8px;font-size:13.5px;line-height:1.35}
+.mq-li:hover{background:var(--surface2)}
+.mq-li.on{background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent-line)}
+.mq-li span{flex:1}
+.mq-st{width:7px;height:7px;border-radius:50%;flex:none}
+.mq-st.ok{background:var(--ok)}.mq-st.no{background:var(--no)}
+.mq-pinned{margin:14px 0 8px;color:var(--muted)}
+.mq-classes{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.mq-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+
+/* Drills */
+.mq-prompt{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:18px 22px;margin-bottom:12px}
+.mq-prompt>div:first-child{flex:1}
+.mq-prompt .eyebrow{margin-bottom:6px}
+.mq-prompt h2{margin:0}
+.mq-sub{font-size:20px}
+.mq-name{display:flex;flex-wrap:wrap;gap:8px;max-width:560px}
+.mq-name input{flex:1 1 220px}
+.mq-drill{display:flex;flex-direction:column;gap:12px}
+.mq-ask{padding:20px 22px}
+.mq-ask-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.mq-ask-top .eyebrow{margin:0}
+.mq-ask h2{margin:0}
+.mq-count{flex:none;font-size:12.5px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.mq-drill .mq-name input{flex:1 1 100%}
+.mq-drill .feedback{margin:0;flex-direction:column;align-items:flex-start;gap:12px}
+
+/* Timed quiz */
+.mq-intro{display:flex;align-items:flex-start;gap:18px;max-width:780px}
+.mq-intro p{max-width:580px}
+.mq-intro-ic{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:12px;background:var(--accent-soft);color:var(--hi)}
+.mq-answers{list-style:none;margin:0;padding:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
+.mq-ans{display:flex;align-items:flex-start;gap:8px}
+.mq-ans>div{flex:1}
+.mq-ans label{flex:none;display:grid;place-items:center;width:28px;height:40px;border-radius:8px;background:var(--surface2);color:var(--muted);font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.mq-ans.on label{background:var(--accent);color:var(--accent-ink)}
+.mq-ans input{padding:8px 10px;font-size:15px;border-radius:8px;min-height:40px}
+.mq-ans.ok input{border-color:color-mix(in srgb,var(--ok) 40%,transparent);background:var(--ok-soft)}
+.mq-ans.no input{border-color:color-mix(in srgb,var(--no) 40%,transparent);background:var(--no-soft)}
+.mq-ans.ok label{color:var(--ok)}.mq-ans.no label{color:var(--no)}
+.mq-ans small{display:flex;align-items:center;gap:4px;margin-top:3px;font-size:11.5px;line-height:1.3;color:var(--muted)}
+.mq-ans.no small{color:var(--no)}
+
+/* Map quiz page */
+.mq-steps{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.mq-steps button{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:var(--surface2)}
+.mq-steps button:hover{border-color:var(--accent-line);background:var(--accent-soft)}
+.mq-steps .ic{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:9px;background:var(--surface);color:var(--hi)}
+.mq-steps b{display:block;font-weight:600;font-size:14px}
+.mq-steps small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4;margin-top:1px}
+.mq-practice{margin-top:40px}
+.mq-practice>h2{margin-bottom:18px}
+.mq-more{margin-top:16px}
+.mq-more a{color:var(--hi)}
+
+@media (max-width:980px){
+  .mq-layout,.mq-layout.quiz{grid-template-columns:1fr}
+  .mq-layout.quiz .mq-map{position:static}
+  .mq-side{max-height:none}
+  .mq-drill{order:-1}
+}
+@media (max-width:620px){
+  .mq-prompt{flex-direction:column;align-items:stretch;padding:16px}
+  .mq-ask{padding:16px}
+  .mq-answers{padding:10px;gap:6px 8px}
+  .mq-ans{gap:6px}
+  .mq-ans label{width:24px}
+  .mq-ans input{font-size:16px;padding:8px}
+  .mq-intro{flex-direction:column}
+  .mq-legend .mq-credit{margin-left:0;width:100%}
+}
+@media (max-width:360px){.mq-answers{grid-template-columns:1fr}}
