@@ -4,7 +4,7 @@ import {Editable} from '../cms';
 import {resetProgress} from '../lib/store';
 
 // Link to the author's personal site. Empty hides the link.
-const PERSONAL_SITE = '';
+const PERSONAL_SITE = 'https://camr.one';
 
 export default function About() {
   const [sure, setSure] = useState(false);

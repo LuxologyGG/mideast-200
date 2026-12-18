@@ -18,7 +18,7 @@ import Essay from './pages/Essay';
 import ExamPage from './pages/ExamPage';
 import Weak from './pages/Weak';
 import About from './pages/About';
-import {EditLayer, InstructorPage} from './cms';
+import {EditLayer, InstructorPage, Note} from './cms';
 import '@fontsource-variable/readex-pro';
 import '@fontsource-variable/dm-sans';
 import './styles.css';
@@ -160,7 +160,7 @@ function App() {
         </div>
       </header>
       <main className="main" id="main">
-        <AnimatePresence mode="wait"><motion.div key={route.path.join('/') || 'plan'} {...pane}><Page route={route}/></motion.div></AnimatePresence>
+        <AnimatePresence mode="wait"><motion.div key={route.path.join('/') || 'plan'} {...pane}>{route.path[0] !== 'instructor' && <Note id={'page:' + (route.path.join('/') || 'home')}/>}<Page route={route}/></motion.div></AnimatePresence>
         <footer className="foot">
           <span>Study aid <span>·</span> not a substitute for the readings, lectures or sections</span>
           <span><a href="#/about">About this site</a> <span>·</span> <a href="#/instructor">Instructor sign in</a> <span>·</span> Progress stays in this browser</span>
